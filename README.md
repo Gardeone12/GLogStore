@@ -1,10 +1,13 @@
 # GardeLogStore
 
 GardeLogStore is a Kotlin/JVM append-only binary log storage library with
-indexed reads, recovery, repair, and JSONL/TXT export.
+indexed reads, recovery, repair, JSONL/TXT export, and small foundation layers
+for import, payload transforms, JDBC helpers, viewing, and schema codecs.
 
 Status: early development. The API and binary format may still change before a
 stable release, and compatibility is not guaranteed before 1.0.0.
+
+Current version: `0.1.4-dev`.
 
 ## Features
 
@@ -17,19 +20,41 @@ stable release, and compatibility is not guaranteed before 1.0.0.
 - repair and index rebuild
 - partial last record repair
 - text helper APIs
-- JSON Lines export
+- JSON Lines export and basic JSONL import
 - TXT export
+- optional payload envelope helper
+- opt-in payload compression helper with no-op and gzip codecs
+- experimental AES-GCM payload cipher interface and JDK implementation
+- JDBC SQL helper without bundled database drivers
+- UI-independent log viewer service and a minimal CLI tool
+- Minecraft payload schema codec with no Minecraft dependency
 - automated tests
 
-## Not Included Yet
+## Foundation Status
 
-- import
-- compression
-- encryption
-- SQL
-- UI
-- log viewer
-- Minecraft-specific serialization
+- Import is a basic JSONL importer for files produced by
+  `GardeLogExporter.exportJsonLines`.
+- Compression is an opt-in payload helper. `GardeLogStore.append` does not
+  compress automatically.
+- Encryption is experimental, not audited, and key management is the caller's
+  responsibility. It is not enabled automatically.
+- SQL support is a JDBC helper only. No SQLite, H2, Postgres, or other runtime
+  driver is bundled.
+- UI/log viewer support is minimal. The reusable piece is a UI-independent
+  paging/filtering service plus a small CLI tool.
+- Minecraft serialization is schema-only and has no Minecraft, Fabric, Paper,
+  or Bukkit dependency.
+- Android and JS backends are planned, not implemented.
+
+## Still Planned
+
+- full import workflows
+- automatic compression policies
+- production-grade encryption guidance
+- richer SQL integrations
+- graphical UI
+- log viewer applications
+- Minecraft adapter modules outside the core library
 - Android backend
 - JS backend
 
@@ -41,6 +66,7 @@ import ru.garde.logstore.LogRecordTypes
 import ru.garde.logstore.export.GardeLogExporter
 import ru.garde.logstore.export.LogExportOptions
 import ru.garde.logstore.export.LogExportRange
+import ru.garde.logstore.importer.GardeLogImporter
 import java.nio.file.Path
 
 fun main() {
@@ -62,6 +88,14 @@ fun main() {
 
         println("Exported ${result.recordsExported} records")
     }
+
+    GardeLogStore.open(Path.of("logs-imported"), name = "history").use { store ->
+        val result = GardeLogImporter.importJsonLines(
+            store = store,
+            source = Path.of("exports/history.jsonl"),
+        )
+        println("Imported ${result.recordsImported} records")
+    }
 }
 ```
 
@@ -73,8 +107,10 @@ Each store uses two files with the same base name:
 - `.gidx` stores index metadata for fast lookups and range reads.
 
 Records contain an id, timestamp, type, flags, payload bytes, and CRC32. The
-index stores ids, timestamps, types, flags, offsets, and record lengths. See
-[`docs/FORMAT.md`](docs/FORMAT.md) for a compact format note.
+index stores ids, timestamps, types, flags, offsets, and record lengths. The
+optional payload envelope is stored inside the record payload bytes and does not
+change the outer `.glog` or `.gidx` format. See [`docs/FORMAT.md`](docs/FORMAT.md)
+and [`docs/PAYLOAD_ENVELOPE.md`](docs/PAYLOAD_ENVELOPE.md).
 
 ## Public API
 
@@ -99,13 +135,29 @@ The main API is `GardeLogStore`:
 - `flush()`
 - `close()`
 
-The export API is in `ru.garde.logstore.export`:
+Additional packages:
 
-- `GardeLogExporter.exportJsonLines(store, target, range, options)`
-- `GardeLogExporter.exportText(store, target, range, options)`
-- `LogExportRange`
-- `LogExportOptions`
-- `LogExportResult`
+- `ru.garde.logstore.export` for JSONL/TXT export
+- `ru.garde.logstore.importer` for JSONL import
+- `ru.garde.logstore.payload` for payload envelopes
+- `ru.garde.logstore.payload.compression` for opt-in compression helpers
+- `ru.garde.logstore.payload.encryption` for experimental payload ciphers
+- `ru.garde.logstore.sql` for JDBC export/import helpers
+- `ru.garde.logstore.viewer` for UI-independent paging/filtering
+- `ru.garde.logstore.tools` for the minimal CLI entry point
+- `ru.garde.logstore.minecraft` for schema-only Minecraft payload bytes
+
+## CLI Tool
+
+The minimal CLI entry point is `ru.garde.logstore.tools.GardeLogStoreCli`.
+It supports:
+
+```text
+view <directory> <name> --last 100
+export-jsonl <directory> <name> <target>
+export-txt <directory> <name> <target>
+verify <directory> <name>
+```
 
 ## Recovery
 
@@ -119,10 +171,10 @@ truncate files.
 
 ## Security Note
 
-GardeLogStore is not encryption and is not a security layer. Payload bytes are
-stored as plain binary data. Base64 in JSONL export is not encryption; it is
-only a text encoding of raw bytes. Do not store secrets unless the application
-handles security separately.
+GardeLogStore is not a security layer. Raw payload bytes are stored as provided.
+Base64 in JSONL export is only a text encoding of raw bytes. The AES-GCM helper
+is experimental and not audited; callers must manage keys and operational policy
+outside this library. See [`docs/SECURITY_NOTES.md`](docs/SECURITY_NOTES.md).
 
 ## Build
 
@@ -143,7 +195,10 @@ The project uses Java 21 and the Gradle wrapper.
 ## Documentation
 
 - [`docs/FORMAT.md`](docs/FORMAT.md)
+- [`docs/PAYLOAD_ENVELOPE.md`](docs/PAYLOAD_ENVELOPE.md)
+- [`docs/PLATFORM_BACKENDS.md`](docs/PLATFORM_BACKENDS.md)
 - [`docs/ROADMAP.md`](docs/ROADMAP.md)
+- [`docs/SECURITY_NOTES.md`](docs/SECURITY_NOTES.md)
 - [`docs/RELEASE_CHECKLIST.md`](docs/RELEASE_CHECKLIST.md)
 
 ## License

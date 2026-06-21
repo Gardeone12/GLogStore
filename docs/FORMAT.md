@@ -3,9 +3,9 @@
 GardeLogStore currently writes two files for each store: a `.glog` data file and
 a `.gidx` index file.
 
-This is not encryption. Payload bytes are stored as plain binary data. The
-format may change before a stable release, and compatibility is not guaranteed
-before 1.0.0.
+This is not encryption. Payload bytes are stored as plain binary data unless the
+caller explicitly wraps them before appending. The format may change before a
+stable release, and compatibility is not guaranteed before 1.0.0.
 
 ## `.glog`
 
@@ -50,3 +50,12 @@ Each index entry contains:
 - flags
 - offset
 - length
+
+## Payload Envelope
+
+`v0.1.4-dev` adds an optional payload-level envelope with magic value `GLP1`.
+This envelope is not part of the outer `.glog` or `.gidx` record format. It is
+just bytes stored inside the record payload when a caller chooses to use it.
+
+Raw payloads that do not start with `GLP1` remain valid. See
+[`PAYLOAD_ENVELOPE.md`](PAYLOAD_ENVELOPE.md) for the envelope byte layout.

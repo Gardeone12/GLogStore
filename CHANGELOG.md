@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.1.4-dev
+- Added basic JSON Lines import for exporter output.
+- Added a payload envelope foundation that does not change `.glog` or `.gidx`.
+- Added opt-in no-op and gzip payload compression helpers.
+- Added an experimental AES-GCM payload cipher interface and JDK implementation.
+- Added JDBC SQL create/export/import helpers without bundling database drivers.
+- Added a UI-independent log viewer paging/filtering model.
+- Added a minimal CLI tool for view, export, and verify commands.
+- Added Minecraft schema-only payload encoding/decoding without Minecraft dependencies.
+- Added Android/JS backend architecture notes.
+- Added payload, platform, and security documentation.
+- Added tests for import, payload envelope, compression, encryption, SQL validation, viewer, and Minecraft codec.
+
 ## 0.1.3-dev
 - Added JSON Lines export.
 - Added plain text export.

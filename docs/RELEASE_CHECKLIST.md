@@ -6,7 +6,7 @@
 - [ ] Update `CHANGELOG.md`
 - [ ] Check README examples
 - [ ] Check no generated files are tracked
-- [ ] Check no secrets are present
+- [ ] Check no sensitive values are present
 - [ ] Create tag
 - [ ] Push tag
 - [ ] Create GitHub pre-release if needed

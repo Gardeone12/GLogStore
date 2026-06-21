@@ -3,6 +3,13 @@ build/
 out/
 *.iml
 .idea/
+*.tmp
+*.temp
+*.bak
+*.swp
+*~
+.DS_Store
+Thumbs.db
 *.glog
 *.gidx
 *.gidx.tmp

@@ -1,26 +1,24 @@
 # GardeLogStore
 
-GardeLogStore is a small Kotlin/JVM library for structured append-only log
-storage. It is designed as a general-purpose log store that can later be used
-from Minecraft mods, Minecraft server plugins, regular Kotlin/JVM apps, and
-future Android or web backends.
+GardeLogStore is an early-development `0.1.x` Kotlin/JVM library for structured
+append-only binary log storage. The current implementation is intentionally
+small: a platform-neutral core API plus a JVM file backend.
 
-The first backend stores records in local JVM files. The core API does not
-depend on Minecraft, Bukkit, Fabric, Paper, Adventure, Android, or web APIs.
+The project is not tied to Minecraft, Fabric, Paper, Bukkit, Adventure,
+Android, JS, or web APIs. Those adapters are future work.
 
-## Files
+## Storage Files
 
-Each store uses two binary files with the same base name:
+Each store uses two files with the same base name:
 
-- `.glog` contains append-only binary record data.
-- `.gidx` contains an index of record ids, timestamps, types, flags, offsets,
-  and lengths.
+- `.glog` is the append-only binary data file. It contains a header, length
+  prefixed records, metadata fields, payload bytes, and a CRC32 checksum per
+  record.
+- `.gidx` is the binary index file. It stores record ids, timestamps, types,
+  flags, offsets, and record lengths so recent reads can use the index instead
+  of scanning the full log.
 
-The index lets `readLast(N)` read recent records without scanning the whole log
-file. If the index is missing or corrupt, it can be rebuilt from the `.glog`
-file.
-
-## Usage
+## JVM Usage
 
 ```kotlin
 import ru.garde.logstore.GardeLogStore
@@ -39,18 +37,62 @@ fun main() {
 }
 ```
 
-## Security note
+## Public API
 
-GardeLogStore is not encryption and is not a security boundary. Payload bytes
-are stored as plain binary data. Do not put secrets into logs unless your
-application already handles storage security separately.
+The main API is `GardeLogStore`:
 
-## Example use cases
+- `append(type, payload, timestampMillis, flags)`
+- `append(record)`
+- `readLast(limit)`
+- `readAll(limit)`
+- `readById(id)`
+- `metadataLast(limit)`
+- `rebuildIndex()` / `repairIndex()`
+- `repairPartialLastRecord(truncate = false)`
+- `verify()`
+- `flush()`
+- `close()`
+
+`LogRecord` compares payload bytes by content, not by array reference.
+
+## Safety and Recovery
+
+GardeLogStore validates magic bytes, format version, record length, payload
+length, and CRC32 checksums.
+
+On open, the JVM backend can safely rebuild `.gidx` from `.glog` when:
+
+- the index file is missing and `rebuildIndexIfMissing = true`
+- the index file is corrupt and `rebuildIndexIfCorrupt = true`
+- the index is out of sync with valid `.glog` records and
+  `rebuildIndexIfOutOfSync = true`
+
+`verify()` only inspects files and reports issues. It does not rewrite or
+truncate anything.
+
+If `.glog` is corrupted, the library reports the problem instead of hiding it.
+If the last record is partially written, it is detected but not truncated during
+normal open. Use `repairPartialLastRecord(truncate = true)` only when the caller
+explicitly accepts removing the incomplete trailing bytes. Valid records are not
+truncated.
+
+## Security Note
+
+GardeLogStore is not encryption and is not a security layer. Payload bytes are
+stored as plain binary data. Do not store secrets unless your application has a
+separate storage-security strategy.
+
+## Example Future Uses
 
 - Minecraft chat logs
-- Plugin event logs
-- Kotlin application logs
+- Fabric mod history storage
+- Paper plugin event logs
+- Kotlin/JVM application logs
 - Local app history
+
+Minecraft/Fabric/Paper adapters are intentionally not implemented yet. A mod or
+plugin can later serialize its own domain objects into `ByteArray` and store them
+through this API without bringing Minecraft dependencies into the core library.
 
 ## Roadmap
 
@@ -60,7 +102,7 @@ application already handles storage security separately.
 - Optional compression later
 - Optional JSON export later
 
-## Not included in this version
+## Not Included Yet
 
 - Compression
 - Encryption

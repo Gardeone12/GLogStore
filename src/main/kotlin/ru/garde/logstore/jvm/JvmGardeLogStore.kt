@@ -1,17 +1,22 @@
-﻿package ru.garde.logstore.jvm
+package ru.garde.logstore.jvm
 
 import ru.garde.logstore.GardeLogStore
 import ru.garde.logstore.core.CorruptedRecordException
 import ru.garde.logstore.core.IndexFileIssue
 import ru.garde.logstore.core.IndexMismatchIssue
+import ru.garde.logstore.core.InvalidLogFormatException
 import ru.garde.logstore.core.LogFileIssue
 import ru.garde.logstore.core.LogRecord
 import ru.garde.logstore.core.LogRecordMeta
+import ru.garde.logstore.core.LogRepairResult
 import ru.garde.logstore.core.LogStoreClosedException
 import ru.garde.logstore.core.LogStoreException
 import ru.garde.logstore.core.LogStoreOptions
 import ru.garde.logstore.core.LogVerifyIssue
+import ru.garde.logstore.core.LogVerifyIssueKind
 import ru.garde.logstore.core.LogVerifyResult
+import ru.garde.logstore.core.PartialRecordException
+import ru.garde.logstore.core.UnsupportedLogVersionException
 import ru.garde.logstore.format.BinaryLogFormat
 import java.io.RandomAccessFile
 import java.nio.file.Files
@@ -121,53 +126,78 @@ internal class JvmGardeLogStore private constructor(
         metadata.takeLast(limit)
     }
 
-    override fun rebuildIndex(): Int = synchronized(lock) {
+    override fun rebuildIndex(): Int = repairIndex()
+
+    override fun repairIndex(): Int = synchronized(lock) {
         ensureOpen()
-        val rebuilt = ArrayList<LogRecordMeta>()
-        BinaryLogFormat.scanLogRecords(dataChannel, dataFile, options.maxPayloadBytes) { decoded ->
-            rebuilt += decoded.meta
-        }
-
-        indexChannel.truncate(0)
-        BinaryLogFormat.writeIndexHeader(indexChannel)
-        rebuilt.forEach { meta ->
-            BinaryLogFormat.writeFully(indexChannel, BinaryLogFormat.encodeIndexEntry(meta))
-        }
-        indexChannel.force(true)
-
+        val rebuilt = scanLogMetadataStrict()
+        writeIndex(rebuilt)
         replaceMetadata(rebuilt)
         rebuilt.size
+    }
+
+    override fun repairPartialLastRecord(truncate: Boolean): LogRepairResult = synchronized(lock) {
+        ensureOpen()
+        val scan = scanLogMetadataLenient()
+        val issue = scan.issue
+            ?: return@synchronized LogRepairResult(
+                changed = false,
+                recordsRecovered = scan.entries.size,
+                truncatedBytes = 0,
+            )
+
+        val verifyIssue = toLogFileIssue(issue)
+        if (issue !is PartialRecordException || !truncate) {
+            return@synchronized LogRepairResult(
+                changed = false,
+                recordsRecovered = scan.entries.size,
+                truncatedBytes = 0,
+                issues = listOf(verifyIssue),
+            )
+        }
+
+        val truncateOffset = issue.offset ?: dataChannel.size()
+        val truncatedBytes = (dataChannel.size() - truncateOffset).coerceAtLeast(0)
+        dataChannel.truncate(truncateOffset)
+        dataChannel.force(true)
+        writeIndex(scan.entries)
+        replaceMetadata(scan.entries)
+
+        LogRepairResult(
+            changed = truncatedBytes > 0,
+            recordsRecovered = scan.entries.size,
+            truncatedBytes = truncatedBytes,
+            issues = listOf(verifyIssue),
+        )
     }
 
     override fun verify(): LogVerifyResult = synchronized(lock) {
         ensureOpen()
 
         val issues = ArrayList<LogVerifyIssue>()
-        val scanned = ArrayList<LogRecordMeta>()
-        try {
-            BinaryLogFormat.scanLogRecords(dataChannel, dataFile, options.maxPayloadBytes) { decoded ->
-                scanned += decoded.meta
-            }
-        } catch (exception: CorruptedRecordException) {
-            issues += LogFileIssue(
-                message = exception.message ?: "Corrupted record.",
-                offset = exception.offset,
+        val logScan = scanLogMetadataLenient()
+        logScan.issue?.let { issues += toLogFileIssue(it) }
+        issues += findIdIssues(logScan.entries)
+
+        val indexEntries = if (!indexFile.exists()) {
+            issues += IndexFileIssue(
+                kind = LogVerifyIssueKind.INDEX_MISSING,
+                message = "Index file $indexFile is missing.",
             )
-        } catch (exception: LogStoreException) {
-            issues += LogFileIssue(exception.message ?: "Invalid log file.")
-        }
-
-        val indexEntries = try {
-            BinaryLogFormat.readIndexEntries(indexChannel, indexFile)
-        } catch (exception: LogStoreException) {
-            issues += IndexFileIssue(exception.message ?: "Invalid index file.")
             emptyList()
+        } else {
+            try {
+                BinaryLogFormat.readIndexEntries(indexChannel, indexFile)
+            } catch (exception: LogStoreException) {
+                issues += toIndexIssue(exception)
+                emptyList()
+            }
         }
 
-        if (indexEntries.isNotEmpty() || scanned.isNotEmpty()) {
-            val maxSize = maxOf(indexEntries.size, scanned.size)
+        if (logScan.issue == null && (indexEntries.isNotEmpty() || logScan.entries.isNotEmpty())) {
+            val maxSize = maxOf(indexEntries.size, logScan.entries.size)
             for (index in 0 until maxSize) {
-                val expected = scanned.getOrNull(index)
+                val expected = logScan.entries.getOrNull(index)
                 val actual = indexEntries.getOrNull(index)
                 if (expected != actual) {
                     issues += IndexMismatchIssue(expected = expected, actual = actual)
@@ -178,12 +208,12 @@ internal class JvmGardeLogStore private constructor(
 
         if (issues.isEmpty()) {
             LogVerifyResult.valid(
-                recordCount = scanned.size,
+                recordCount = logScan.entries.size,
                 indexEntryCount = indexEntries.size,
             )
         } else {
             LogVerifyResult.invalid(
-                recordCount = scanned.size,
+                recordCount = logScan.entries.size,
                 indexEntryCount = indexEntries.size,
                 issues = issues,
             )
@@ -237,6 +267,36 @@ internal class JvmGardeLogStore private constructor(
         replaceMetadata(BinaryLogFormat.readIndexEntries(indexChannel, indexFile))
     }
 
+    private fun scanLogMetadataStrict(): List<LogRecordMeta> {
+        val entries = ArrayList<LogRecordMeta>()
+        BinaryLogFormat.scanLogRecords(dataChannel, dataFile, options.maxPayloadBytes) { decoded ->
+            entries += decoded.meta
+        }
+        return entries
+    }
+
+    private fun scanLogMetadataLenient(): LogScanSnapshot {
+        val entries = ArrayList<LogRecordMeta>()
+        val issue = try {
+            BinaryLogFormat.scanLogRecords(dataChannel, dataFile, options.maxPayloadBytes) { decoded ->
+                entries += decoded.meta
+            }
+            null
+        } catch (exception: LogStoreException) {
+            exception
+        }
+        return LogScanSnapshot(entries = entries, issue = issue)
+    }
+
+    private fun writeIndex(entries: List<LogRecordMeta>) {
+        indexChannel.truncate(0)
+        BinaryLogFormat.writeIndexHeader(indexChannel)
+        entries.forEach { meta ->
+            BinaryLogFormat.writeFully(indexChannel, BinaryLogFormat.encodeIndexEntry(meta))
+        }
+        indexChannel.force(true)
+    }
+
     private fun replaceMetadata(entries: List<LogRecordMeta>) {
         metadata.clear()
         metadata.addAll(entries)
@@ -247,11 +307,75 @@ internal class JvmGardeLogStore private constructor(
         nextId = (entries.lastOrNull()?.id ?: 0L) + 1L
     }
 
+    private fun findIdIssues(entries: List<LogRecordMeta>): List<LogVerifyIssue> {
+        val issues = ArrayList<LogVerifyIssue>()
+        val seen = HashSet<Long>()
+        var previousId: Long? = null
+
+        for (entry in entries) {
+            if (!seen.add(entry.id)) {
+                issues += LogFileIssue(
+                    kind = LogVerifyIssueKind.DUPLICATE_ID,
+                    message = "Duplicate record id ${entry.id}.",
+                    offset = entry.offset,
+                )
+            }
+            val previous = previousId
+            if (previous != null && entry.id <= previous) {
+                issues += LogFileIssue(
+                    kind = LogVerifyIssueKind.NON_MONOTONIC_ID,
+                    message = "Record id ${entry.id} is not greater than previous id $previous.",
+                    offset = entry.offset,
+                )
+            }
+            previousId = entry.id
+        }
+
+        return issues
+    }
+
+    private fun toLogFileIssue(exception: LogStoreException): LogFileIssue {
+        val kind = when (exception) {
+            is PartialRecordException -> LogVerifyIssueKind.PARTIAL_LAST_RECORD
+            is UnsupportedLogVersionException -> LogVerifyIssueKind.UNSUPPORTED_VERSION
+            is InvalidLogFormatException -> LogVerifyIssueKind.INVALID_MAGIC
+            is CorruptedRecordException -> LogVerifyIssueKind.CORRUPTED_RECORD
+            else -> LogVerifyIssueKind.CORRUPTED_RECORD
+        }
+        val offset = (exception as? CorruptedRecordException)?.offset
+        return LogFileIssue(
+            kind = kind,
+            message = exception.message ?: "Invalid log file.",
+            offset = offset,
+        )
+    }
+
+    private fun toIndexIssue(exception: LogStoreException): IndexFileIssue =
+        IndexFileIssue(
+            kind = LogVerifyIssueKind.INDEX_CORRUPT,
+            message = exception.message ?: "Invalid index file.",
+        )
+
+    private fun hasFatalLogIssue(result: LogVerifyResult): Boolean =
+        result.issues.any { issue ->
+            issue.kind == LogVerifyIssueKind.INVALID_MAGIC ||
+                issue.kind == LogVerifyIssueKind.UNSUPPORTED_VERSION ||
+                issue.kind == LogVerifyIssueKind.CORRUPTED_RECORD ||
+                issue.kind == LogVerifyIssueKind.PARTIAL_LAST_RECORD ||
+                issue.kind == LogVerifyIssueKind.DUPLICATE_ID ||
+                issue.kind == LogVerifyIssueKind.NON_MONOTONIC_ID
+        }
+
     private fun ensureOpen() {
         if (closed) {
             throw LogStoreClosedException()
         }
     }
+
+    private data class LogScanSnapshot(
+        val entries: List<LogRecordMeta>,
+        val issue: LogStoreException?,
+    )
 
     companion object {
         fun open(
@@ -297,22 +421,36 @@ internal class JvmGardeLogStore private constructor(
                 }
                 BinaryLogFormat.validateLogHeader(store.dataChannel, dataFile)
 
-                if (!indexExisted || store.indexChannel.size() == 0L) {
-                    if (!options.rebuildIndexIfMissing && store.dataChannel.size() > BinaryLogFormat.LOG_HEADER_BYTES) {
+                if (!indexExisted) {
+                    if (!options.rebuildIndexIfMissing) {
                         throw NoSuchFileException(indexFile.toString())
                     }
-                    store.rebuildIndex()
+                    store.repairIndex()
                 } else {
                     try {
                         store.loadIndex()
                     } catch (exception: LogStoreException) {
-                        store.rebuildIndex()
+                        if (!options.rebuildIndexIfCorrupt) {
+                            throw exception
+                        }
+                        store.repairIndex()
                     }
                 }
 
-                if (options.verifyOnOpen) {
-                    val result = store.verify()
-                    if (!result.isValid) {
+                if (options.verifyOnOpen || options.rebuildIndexIfOutOfSync) {
+                    var result = store.verify()
+                    if (store.hasFatalLogIssue(result)) {
+                        val message = result.issues.joinToString("; ") { it.message }
+                        throw CorruptedRecordException("Verification failed: $message")
+                    }
+
+                    val outOfSync = result.issues.any { it.kind == LogVerifyIssueKind.INDEX_OUT_OF_SYNC }
+                    if (outOfSync && options.rebuildIndexIfOutOfSync) {
+                        store.repairIndex()
+                        result = store.verify()
+                    }
+
+                    if (options.verifyOnOpen && !result.isValid) {
                         val message = result.issues.joinToString("; ") { it.message }
                         throw CorruptedRecordException("Verification failed: $message")
                     }

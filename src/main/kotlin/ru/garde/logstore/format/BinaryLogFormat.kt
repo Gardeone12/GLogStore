@@ -4,6 +4,7 @@ import ru.garde.logstore.core.CorruptedRecordException
 import ru.garde.logstore.core.InvalidLogFormatException
 import ru.garde.logstore.core.LogRecord
 import ru.garde.logstore.core.LogRecordMeta
+import ru.garde.logstore.core.PartialRecordException
 import ru.garde.logstore.core.UnsupportedLogVersionException
 import java.nio.ByteBuffer
 import java.nio.channels.FileChannel
@@ -80,7 +81,13 @@ internal object BinaryLogFormat {
     ): DecodedRecord {
         val lengthBuffer = ByteBuffer.allocate(Int.SIZE_BYTES)
         if (!readFullyAt(channel, lengthBuffer, offset)) {
-            throw CorruptedRecordException("Partial record length at offset $offset.", offset)
+            val availableBytes = (fileSize - offset).coerceAtLeast(0)
+            throw PartialRecordException(
+                message = "Partial record length at offset $offset.",
+                offset = offset,
+                expectedBytes = Int.SIZE_BYTES.toLong(),
+                availableBytes = availableBytes,
+            )
         }
 
         val storedRecordLength = lengthBuffer.int
@@ -95,13 +102,23 @@ internal object BinaryLogFormat {
         val totalLength = Int.SIZE_BYTES + storedRecordLength
         val nextOffset = offset + totalLength
         if (nextOffset > fileSize) {
-            throw CorruptedRecordException("Partial record at offset $offset.", offset)
+            throw PartialRecordException(
+                message = "Partial last record at offset $offset.",
+                offset = offset,
+                expectedBytes = totalLength.toLong(),
+                availableBytes = (fileSize - offset).coerceAtLeast(0),
+            )
         }
 
         val recordBytes = ByteArray(totalLength)
         val recordBuffer = ByteBuffer.wrap(recordBytes)
         if (!readFullyAt(channel, recordBuffer, offset)) {
-            throw CorruptedRecordException("Could not read full record at offset $offset.", offset)
+            throw PartialRecordException(
+                message = "Could not read full record at offset $offset.",
+                offset = offset,
+                expectedBytes = totalLength.toLong(),
+                availableBytes = (fileSize - offset).coerceAtLeast(0),
+            )
         }
 
         val buffer = ByteBuffer.wrap(recordBytes)

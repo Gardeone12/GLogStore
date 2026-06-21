@@ -2,6 +2,7 @@ package ru.garde.logstore
 
 import ru.garde.logstore.core.LogRecord
 import ru.garde.logstore.core.LogRecordMeta
+import ru.garde.logstore.core.LogRepairResult
 import ru.garde.logstore.core.LogStoreOptions
 import ru.garde.logstore.core.LogVerifyResult
 import ru.garde.logstore.jvm.JvmGardeLogStore
@@ -26,6 +27,10 @@ abstract class GardeLogStore : AutoCloseable {
     abstract fun metadataLast(limit: Int): List<LogRecordMeta>
 
     abstract fun rebuildIndex(): Int
+
+    abstract fun repairIndex(): Int
+
+    abstract fun repairPartialLastRecord(truncate: Boolean = false): LogRepairResult
 
     abstract fun verify(): LogVerifyResult
 

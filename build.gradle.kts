@@ -4,7 +4,7 @@ plugins {
 }
 
 group = "ru.garde"
-version = "0.1.0"
+version = "0.1.2-dev"
 
 if (projectDir.absolutePath.any { it.code > 127 }) {
     layout.buildDirectory.set(file(System.getProperty("java.io.tmpdir")).resolve("GardeLogStore-build"))

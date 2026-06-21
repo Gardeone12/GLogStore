@@ -263,6 +263,146 @@ class GardeLogStoreTest {
         }
     }
 
+    @Test
+    fun appendTextWritesUtf8TextAndPayloadAsStringReturnsOriginalText() {
+        val text = "hello \u041f\u0440\u0438\u0432\u0435\u0442"
+
+        GardeLogStore.open(tempDir).use { store ->
+            val id = store.appendText(
+                type = LogRecordTypes.INFO,
+                text = text,
+                timestampMillis = 1234L,
+                flags = 5,
+            )
+
+            val record = assertNotNull(store.readById(id))
+            assertEquals(LogRecordTypes.INFO, record.type)
+            assertEquals(1234L, record.timestampMillis)
+            assertEquals(5, record.flags)
+            assertEquals(text, record.payloadAsString())
+            assertContentEquals(text.encodeToByteArray(), record.payload)
+        }
+    }
+
+    @Test
+    fun readRangeReturnsRecordsFromStartId() {
+        GardeLogStore.open(tempDir).use { store ->
+            repeat(5) { index ->
+                store.append(type = index + 1, payload = byteArrayOf(index.toByte()))
+            }
+
+            val records = store.readRange(startId = 3L, limit = 2)
+
+            assertEquals(listOf(3L, 4L), records.map { it.id })
+            assertEquals(listOf(3, 4), records.map { it.type })
+        }
+    }
+
+    @Test
+    fun readAfterReturnsRecordsAfterId() {
+        GardeLogStore.open(tempDir).use { store ->
+            repeat(5) { index ->
+                store.append(type = index + 1, payload = byteArrayOf(index.toByte()))
+            }
+
+            val records = store.readAfter(id = 2L, limit = 3)
+
+            assertEquals(listOf(3L, 4L, 5L), records.map { it.id })
+        }
+    }
+
+    @Test
+    fun readBeforeReturnsClosestPreviousRecordsInAscendingOrder() {
+        GardeLogStore.open(tempDir).use { store ->
+            repeat(6) { index ->
+                store.append(type = index + 1, payload = byteArrayOf(index.toByte()))
+            }
+
+            val records = store.readBefore(id = 6L, limit = 3)
+
+            assertEquals(listOf(3L, 4L, 5L), records.map { it.id })
+        }
+    }
+
+    @Test
+    fun metadataRangeDoesNotRequireReadingPayloadBytes() {
+        GardeLogStore.open(tempDir).use { store ->
+            val id = store.append(type = 9, payload = "payload".encodeToByteArray())
+            val meta = store.metadataLast(1).single()
+
+            RandomAccessFile(logFile().toFile(), "rw").use { file ->
+                val payloadOffset = meta.offset + 32L
+                file.seek(payloadOffset)
+                val original = file.readByte()
+                file.seek(payloadOffset)
+                file.writeByte(original.toInt() xor 0x7F)
+            }
+
+            val metadata = store.metadataRange(startId = id, limit = 1)
+
+            assertEquals(id, metadata.single().id)
+            assertEquals(9, metadata.single().type)
+        }
+    }
+
+    @Test
+    fun rangeApisReturnEmptyListForZeroLimit() {
+        GardeLogStore.open(tempDir).use { store ->
+            repeat(3) { index ->
+                store.append(type = index + 1, payload = byteArrayOf(index.toByte()))
+            }
+
+            assertTrue(store.readRange(startId = 1L, limit = 0).isEmpty())
+            assertTrue(store.readAfter(id = 1L, limit = 0).isEmpty())
+            assertTrue(store.readBefore(id = 3L, limit = 0).isEmpty())
+            assertTrue(store.metadataRange(startId = 1L, limit = 0).isEmpty())
+            assertTrue(store.metadataAfter(id = 1L, limit = 0).isEmpty())
+            assertTrue(store.metadataBefore(id = 3L, limit = 0).isEmpty())
+        }
+    }
+
+    @Test
+    fun rangeApisRejectNegativeLimit() {
+        GardeLogStore.open(tempDir).use { store ->
+            assertFailsWith<IllegalArgumentException> { store.readRange(startId = 1L, limit = -1) }
+            assertFailsWith<IllegalArgumentException> { store.readAfter(id = 1L, limit = -1) }
+            assertFailsWith<IllegalArgumentException> { store.readBefore(id = 1L, limit = -1) }
+            assertFailsWith<IllegalArgumentException> { store.metadataRange(startId = 1L, limit = -1) }
+            assertFailsWith<IllegalArgumentException> { store.metadataAfter(id = 1L, limit = -1) }
+            assertFailsWith<IllegalArgumentException> { store.metadataBefore(id = 1L, limit = -1) }
+        }
+    }
+
+    @Test
+    fun missingIdsDoNotCrashRangeApis() {
+        GardeLogStore.open(tempDir).use { store ->
+            store.append(
+                LogRecord(
+                    id = 1L,
+                    timestampMillis = 100L,
+                    type = 1,
+                    flags = 0,
+                    payload = byteArrayOf(1),
+                ),
+            )
+            store.append(
+                LogRecord(
+                    id = 10L,
+                    timestampMillis = 200L,
+                    type = 10,
+                    flags = 0,
+                    payload = byteArrayOf(10),
+                ),
+            )
+
+            assertEquals(listOf(10L), store.readRange(startId = 2L, limit = 10).map { it.id })
+            assertEquals(listOf(10L), store.readAfter(id = 5L, limit = 10).map { it.id })
+            assertEquals(listOf(1L), store.readBefore(id = 5L, limit = 10).map { it.id })
+            assertEquals(listOf(10L), store.metadataRange(startId = 2L, limit = 10).map { it.id })
+            assertEquals(listOf(10L), store.metadataAfter(id = 5L, limit = 10).map { it.id })
+            assertEquals(listOf(1L), store.metadataBefore(id = 5L, limit = 10).map { it.id })
+        }
+    }
     private fun writeRecords(count: Int) {
         GardeLogStore.open(tempDir).use { store ->
             repeat(count) { index ->

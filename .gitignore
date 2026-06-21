@@ -1,9 +1,11 @@
 .gradle/
 build/
 out/
+.kotlin/
 *.iml
 .idea/
 *.tmp
+*.log
 *.temp
 *.bak
 *.swp

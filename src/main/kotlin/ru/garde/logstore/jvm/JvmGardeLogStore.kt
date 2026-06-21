@@ -120,10 +120,40 @@ internal class JvmGardeLogStore private constructor(
         metadataById[id]?.let(::readRecord)
     }
 
+    override fun readRange(startId: Long, limit: Int): List<LogRecord> = synchronized(lock) {
+        ensureOpen()
+        metadataRangeFrom(startId, limit).map(::readRecord)
+    }
+
+    override fun readAfter(id: Long, limit: Int): List<LogRecord> = synchronized(lock) {
+        ensureOpen()
+        metadataAfterId(id, limit).map(::readRecord)
+    }
+
+    override fun readBefore(id: Long, limit: Int): List<LogRecord> = synchronized(lock) {
+        ensureOpen()
+        metadataBeforeId(id, limit).map(::readRecord)
+    }
+
     override fun metadataLast(limit: Int): List<LogRecordMeta> = synchronized(lock) {
         ensureOpen()
         require(limit >= 0) { "Limit must not be negative." }
         metadata.takeLast(limit)
+    }
+
+    override fun metadataRange(startId: Long, limit: Int): List<LogRecordMeta> = synchronized(lock) {
+        ensureOpen()
+        metadataRangeFrom(startId, limit)
+    }
+
+    override fun metadataAfter(id: Long, limit: Int): List<LogRecordMeta> = synchronized(lock) {
+        ensureOpen()
+        metadataAfterId(id, limit)
+    }
+
+    override fun metadataBefore(id: Long, limit: Int): List<LogRecordMeta> = synchronized(lock) {
+        ensureOpen()
+        metadataBeforeId(id, limit)
     }
 
     override fun rebuildIndex(): Int = repairIndex()
@@ -262,6 +292,69 @@ internal class JvmGardeLogStore private constructor(
             fileSize = dataChannel.size(),
             maxPayloadBytes = options.maxPayloadBytes,
         ).record
+
+    private fun metadataRangeFrom(startId: Long, limit: Int): List<LogRecordMeta> {
+        require(limit >= 0) { "Limit must not be negative." }
+        if (limit == 0) {
+            return emptyList()
+        }
+
+        val fromIndex = firstMetadataIndexAtOrAfter(startId)
+        val remaining = metadata.size - fromIndex
+        val toIndex = if (limit >= remaining) metadata.size else fromIndex + limit
+        return metadata.subList(fromIndex, toIndex).toList()
+    }
+
+    private fun metadataAfterId(id: Long, limit: Int): List<LogRecordMeta> {
+        require(limit >= 0) { "Limit must not be negative." }
+        if (limit == 0) {
+            return emptyList()
+        }
+
+        val fromIndex = firstMetadataIndexAfter(id)
+        val remaining = metadata.size - fromIndex
+        val toIndex = if (limit >= remaining) metadata.size else fromIndex + limit
+        return metadata.subList(fromIndex, toIndex).toList()
+    }
+
+    private fun metadataBeforeId(id: Long, limit: Int): List<LogRecordMeta> {
+        require(limit >= 0) { "Limit must not be negative." }
+        if (limit == 0) {
+            return emptyList()
+        }
+
+        val toIndex = firstMetadataIndexAtOrAfter(id)
+        val fromIndex = if (limit >= toIndex) 0 else toIndex - limit
+        return metadata.subList(fromIndex, toIndex).toList()
+    }
+
+    private fun firstMetadataIndexAtOrAfter(id: Long): Int {
+        var low = 0
+        var high = metadata.size
+        while (low < high) {
+            val middle = (low + high) ushr 1
+            if (metadata[middle].id < id) {
+                low = middle + 1
+            } else {
+                high = middle
+            }
+        }
+        return low
+    }
+
+    private fun firstMetadataIndexAfter(id: Long): Int {
+        var low = 0
+        var high = metadata.size
+        while (low < high) {
+            val middle = (low + high) ushr 1
+            if (metadata[middle].id <= id) {
+                low = middle + 1
+            } else {
+                high = middle
+            }
+        }
+        return low
+    }
 
     private fun loadIndex() {
         replaceMetadata(BinaryLogFormat.readIndexEntries(indexChannel, indexFile))

@@ -7,7 +7,7 @@ for import, payload transforms, JDBC helpers, viewing, and schema codecs.
 Status: early development. The API and binary format may still change before a
 stable release, and compatibility is not guaranteed before 1.0.0.
 
-Current version: `0.1.4-dev`.
+Current version: `0.1.5-dev`.
 
 ## Features
 
@@ -27,7 +27,7 @@ Current version: `0.1.4-dev`.
 - experimental AES-GCM payload cipher interface and JDK implementation
 - JDBC SQL helper without bundled database drivers
 - UI-independent log viewer service and a minimal CLI tool
-- Minecraft payload schema codec with no Minecraft dependency
+- improved Minecraft schema-only payload codec with constants, helpers, record conversion, and no Minecraft dependency
 - automated tests
 
 ## Foundation Status
@@ -42,8 +42,9 @@ Current version: `0.1.4-dev`.
   driver is bundled.
 - UI/log viewer support is minimal. The reusable piece is a UI-independent
   paging/filtering service plus a small CLI tool.
-- Minecraft serialization is schema-only and has no Minecraft, Fabric, Paper,
-  or Bukkit dependency.
+- Minecraft-specific serialization is improved but remains schema-only. It has no
+  Minecraft, Fabric, Paper, Bukkit, Adventure, or Sponge dependency; live `Text`
+  handling must stay in the mod/plugin that uses this library.
 - Android and JS backends are planned, not implemented.
 
 ## Still Planned
@@ -54,7 +55,7 @@ Current version: `0.1.4-dev`.
 - richer SQL integrations
 - graphical UI
 - log viewer applications
-- Minecraft adapter modules outside the core library
+- Minecraft adapter modules outside the core library for live component conversion
 - Android backend
 - JS backend
 
@@ -145,7 +146,25 @@ Additional packages:
 - `ru.garde.logstore.sql` for JDBC export/import helpers
 - `ru.garde.logstore.viewer` for UI-independent paging/filtering
 - `ru.garde.logstore.tools` for the minimal CLI entry point
-- `ru.garde.logstore.minecraft` for schema-only Minecraft payload bytes
+- `ru.garde.logstore.minecraft` for schema-only Minecraft payload bytes, record type constants, helpers, and view text
+
+## Minecraft Schema
+
+The `ru.garde.logstore.minecraft` package stores and encodes Minecraft-oriented
+payload schemas only. It does not depend on Minecraft, Fabric, Paper, Bukkit,
+Adventure, or Sponge APIs, and it does not handle live `Text` objects. A mod or
+plugin should convert game components to plain text and JSON strings externally,
+then pass those values into `MinecraftLogPayloads` or `MinecraftLogPayloadCodec`.
+
+Useful entry points:
+
+- `MinecraftLogPayload` schema 2 model, with schema 1 decode compatibility
+- `MinecraftLogRecordTypes`, `MinecraftLogKinds`, and `MinecraftLogDirections`
+- `MinecraftLogPayloads` factory helpers
+- `MinecraftLogRecords.payloadBytes`, `appendTo`, `toRecord`, and `fromRecord`
+- `MinecraftLogPayloadView.displayLine` and `searchableText`
+
+See [`docs/MINECRAFT_SCHEMA.md`](docs/MINECRAFT_SCHEMA.md).
 
 ## CLI Tool
 
@@ -195,6 +214,7 @@ The project uses Java 21 and the Gradle wrapper.
 ## Documentation
 
 - [`docs/FORMAT.md`](docs/FORMAT.md)
+- [`docs/MINECRAFT_SCHEMA.md`](docs/MINECRAFT_SCHEMA.md)
 - [`docs/PAYLOAD_ENVELOPE.md`](docs/PAYLOAD_ENVELOPE.md)
 - [`docs/PLATFORM_BACKENDS.md`](docs/PLATFORM_BACKENDS.md)
 - [`docs/ROADMAP.md`](docs/ROADMAP.md)

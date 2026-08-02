@@ -92,5 +92,6 @@ jobs:
           Get-ChildItem -LiteralPath $env:GITHUB_WORKSPACE -Force |
             Where-Object Name -ne ".git" |
             Copy-Item -Destination $target -Recurse -Force
-          & (Join-Path $target "gradlew.bat") --project-dir $target clean test verifyTestVectors --no-parallel
+          $wrapperJar = Join-Path $target "gradle\wrapper\gradle-wrapper.jar"
+          & java "-Dorg.gradle.appname=gradlew" "-classpath" $wrapperJar "org.gradle.wrapper.GradleWrapperMain" "--project-dir" $target "clean" "test" "verifyTestVectors" "--no-parallel"
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }

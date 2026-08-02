@@ -1,0 +1,1 @@
+{"valid":true,"expectedError":null,"records":[{"id":1,"timestampMillis":1700000000000,"type":1,"flags":0,"payloadBase64":"aGVsbG8="},{"id":2,"timestampMillis":1700000000001,"type":2,"flags":7,"payloadBase64":"AAEC/w=="}]}

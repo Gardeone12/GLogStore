@@ -1,0 +1,490 @@
+public abstract class ru/garde/logstore/GardeLogStore : java/lang/AutoCloseable {
+	public static final field Companion Lru/garde/logstore/GardeLogStore$Companion;
+	public fun <init> ()V
+	public abstract fun append (I[BJI)J
+	public abstract fun append (Lru/garde/logstore/core/LogRecord;)J
+	public static synthetic fun append$default (Lru/garde/logstore/GardeLogStore;I[BJIILjava/lang/Object;)J
+	public final fun appendText (ILjava/lang/String;JILjava/nio/charset/Charset;)J
+	public static synthetic fun appendText$default (Lru/garde/logstore/GardeLogStore;ILjava/lang/String;JILjava/nio/charset/Charset;ILjava/lang/Object;)J
+	public abstract fun close ()V
+	public abstract fun flush ()V
+	public final fun metadata (JJ)Lkotlin/sequences/Sequence;
+	public static synthetic fun metadata$default (Lru/garde/logstore/GardeLogStore;JJILjava/lang/Object;)Lkotlin/sequences/Sequence;
+	public abstract fun metadataAfter (JI)Ljava/util/List;
+	public abstract fun metadataBefore (JI)Ljava/util/List;
+	public abstract fun metadataLast (I)Ljava/util/List;
+	public abstract fun metadataRange (JI)Ljava/util/List;
+	public static final fun open (Ljava/nio/file/Path;Ljava/lang/String;Lru/garde/logstore/core/LogStoreOptions;)Lru/garde/logstore/GardeLogStore;
+	public abstract fun readAfter (JI)Ljava/util/List;
+	public abstract fun readAll (I)Ljava/util/List;
+	public static synthetic fun readAll$default (Lru/garde/logstore/GardeLogStore;IILjava/lang/Object;)Ljava/util/List;
+	public abstract fun readBefore (JI)Ljava/util/List;
+	public abstract fun readById (J)Lru/garde/logstore/core/LogRecord;
+	public abstract fun readLast (I)Ljava/util/List;
+	public abstract fun readRange (JI)Ljava/util/List;
+	public abstract fun rebuildIndex ()I
+	public final fun records (JJ)Lkotlin/sequences/Sequence;
+	public static synthetic fun records$default (Lru/garde/logstore/GardeLogStore;JJILjava/lang/Object;)Lkotlin/sequences/Sequence;
+	public abstract fun repairIndex ()I
+	public abstract fun repairPartialLastRecord (Z)Lru/garde/logstore/core/LogRepairResult;
+	public static synthetic fun repairPartialLastRecord$default (Lru/garde/logstore/GardeLogStore;ZILjava/lang/Object;)Lru/garde/logstore/core/LogRepairResult;
+	protected fun streamMetadata (JJ)Lkotlin/sequences/Sequence;
+	protected fun streamRecords (JJ)Lkotlin/sequences/Sequence;
+	public abstract fun verify ()Lru/garde/logstore/core/LogVerifyResult;
+}
+
+public final class ru/garde/logstore/GardeLogStore$Companion {
+	public final fun open (Ljava/nio/file/Path;Ljava/lang/String;Lru/garde/logstore/core/LogStoreOptions;)Lru/garde/logstore/GardeLogStore;
+	public static synthetic fun open$default (Lru/garde/logstore/GardeLogStore$Companion;Ljava/nio/file/Path;Ljava/lang/String;Lru/garde/logstore/core/LogStoreOptions;ILjava/lang/Object;)Lru/garde/logstore/GardeLogStore;
+}
+
+public abstract interface class ru/garde/logstore/GardeLogStoreProvider {
+	public abstract fun open (Ljava/nio/file/Path;Ljava/lang/String;Lru/garde/logstore/core/LogStoreOptions;)Lru/garde/logstore/GardeLogStore;
+}
+
+public final class ru/garde/logstore/LogRecordTypes {
+	public static final field DEBUG I
+	public static final field DEFAULT I
+	public static final field ERROR I
+	public static final field EVENT I
+	public static final field INFO I
+	public static final field INSTANCE Lru/garde/logstore/LogRecordTypes;
+	public static final field WARNING I
+}
+
+public final class ru/garde/logstore/backend/BackendAppendRecord {
+	public fun <init> (JII[B)V
+	public synthetic fun <init> (JII[BILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getFlags ()I
+	public final fun getPayload ()[B
+	public final fun getTimestampMillis ()J
+	public final fun getType ()I
+}
+
+public final class ru/garde/logstore/backend/BackendIssue {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Long;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Long;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()Ljava/lang/Long;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Long;)Lru/garde/logstore/backend/BackendIssue;
+	public static synthetic fun copy$default (Lru/garde/logstore/backend/BackendIssue;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Long;ILjava/lang/Object;)Lru/garde/logstore/backend/BackendIssue;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getCode ()Ljava/lang/String;
+	public final fun getMessage ()Ljava/lang/String;
+	public final fun getOffset ()Ljava/lang/Long;
+	public final fun getSource ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class ru/garde/logstore/backend/BackendLogRecord {
+	public fun <init> (JJII[B)V
+	public final fun getFlags ()I
+	public final fun getId ()J
+	public final fun getPayload ()[B
+	public final fun getTimestampMillis ()J
+	public final fun getType ()I
+}
+
+public final class ru/garde/logstore/backend/BackendRepairResult {
+	public fun <init> (ZIJLjava/util/List;)V
+	public synthetic fun <init> (ZIJLjava/util/List;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Z
+	public final fun component2 ()I
+	public final fun component3 ()J
+	public final fun component4 ()Ljava/util/List;
+	public final fun copy (ZIJLjava/util/List;)Lru/garde/logstore/backend/BackendRepairResult;
+	public static synthetic fun copy$default (Lru/garde/logstore/backend/BackendRepairResult;ZIJLjava/util/List;ILjava/lang/Object;)Lru/garde/logstore/backend/BackendRepairResult;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getChanged ()Z
+	public final fun getIssues ()Ljava/util/List;
+	public final fun getRecordsRecovered ()I
+	public final fun getTruncatedBytes ()J
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class ru/garde/logstore/backend/BackendVerifyResult {
+	public fun <init> (ZIILjava/util/List;)V
+	public synthetic fun <init> (ZIILjava/util/List;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Z
+	public final fun component2 ()I
+	public final fun component3 ()I
+	public final fun component4 ()Ljava/util/List;
+	public final fun copy (ZIILjava/util/List;)Lru/garde/logstore/backend/BackendVerifyResult;
+	public static synthetic fun copy$default (Lru/garde/logstore/backend/BackendVerifyResult;ZIILjava/util/List;ILjava/lang/Object;)Lru/garde/logstore/backend/BackendVerifyResult;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getIndexEntryCount ()I
+	public final fun getIssues ()Ljava/util/List;
+	public final fun getOk ()Z
+	public final fun getRecordCount ()I
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class ru/garde/logstore/backend/GardeLogBackend : java/lang/AutoCloseable {
+	public abstract fun append (Lru/garde/logstore/backend/BackendAppendRecord;)J
+	public abstract fun close ()V
+	public abstract fun flush ()V
+	public abstract fun getInfo ()Lru/garde/logstore/backend/GardeLogBackendInfo;
+	public abstract fun readById (J)Lru/garde/logstore/backend/BackendLogRecord;
+	public abstract fun readLast (I)Ljava/util/List;
+	public abstract fun readRange (JI)Ljava/util/List;
+	public abstract fun rebuildIndex ()Lru/garde/logstore/backend/BackendRepairResult;
+	public abstract fun repairPartialLastRecord (Z)Lru/garde/logstore/backend/BackendRepairResult;
+	public abstract fun verify ()Lru/garde/logstore/backend/BackendVerifyResult;
+}
+
+public final class ru/garde/logstore/backend/GardeLogBackend$DefaultImpls {
+	public static synthetic fun repairPartialLastRecord$default (Lru/garde/logstore/backend/GardeLogBackend;ZILjava/lang/Object;)Lru/garde/logstore/backend/BackendRepairResult;
+}
+
+public final class ru/garde/logstore/backend/GardeLogBackendCapability : java/lang/Enum {
+	public static final field APPEND Lru/garde/logstore/backend/GardeLogBackendCapability;
+	public static final field READ Lru/garde/logstore/backend/GardeLogBackendCapability;
+	public static final field REPAIR Lru/garde/logstore/backend/GardeLogBackendCapability;
+	public static final field VERIFY Lru/garde/logstore/backend/GardeLogBackendCapability;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lru/garde/logstore/backend/GardeLogBackendCapability;
+	public static fun values ()[Lru/garde/logstore/backend/GardeLogBackendCapability;
+}
+
+public final class ru/garde/logstore/backend/GardeLogBackendDescriptor {
+	public fun <init> (Lru/garde/logstore/backend/GardeLogBackendMode;Lru/garde/logstore/backend/GardeLogBackendInfo;Ljava/util/Set;)V
+	public final fun component1 ()Lru/garde/logstore/backend/GardeLogBackendMode;
+	public final fun component2 ()Lru/garde/logstore/backend/GardeLogBackendInfo;
+	public final fun component3 ()Ljava/util/Set;
+	public final fun copy (Lru/garde/logstore/backend/GardeLogBackendMode;Lru/garde/logstore/backend/GardeLogBackendInfo;Ljava/util/Set;)Lru/garde/logstore/backend/GardeLogBackendDescriptor;
+	public static synthetic fun copy$default (Lru/garde/logstore/backend/GardeLogBackendDescriptor;Lru/garde/logstore/backend/GardeLogBackendMode;Lru/garde/logstore/backend/GardeLogBackendInfo;Ljava/util/Set;ILjava/lang/Object;)Lru/garde/logstore/backend/GardeLogBackendDescriptor;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getCapabilities ()Ljava/util/Set;
+	public final fun getInfo ()Lru/garde/logstore/backend/GardeLogBackendInfo;
+	public final fun getMode ()Lru/garde/logstore/backend/GardeLogBackendMode;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public class ru/garde/logstore/backend/GardeLogBackendException : java/lang/RuntimeException {
+	public static final field Companion Lru/garde/logstore/backend/GardeLogBackendException$Companion;
+	public fun <init> (Ljava/lang/String;Ljava/lang/Throwable;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/Throwable;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+}
+
+public final class ru/garde/logstore/backend/GardeLogBackendException$Companion {
+	public final fun unavailable (Lru/garde/logstore/backend/GardeLogBackendInfo;)Lru/garde/logstore/backend/GardeLogBackendException;
+}
+
+public final class ru/garde/logstore/backend/GardeLogBackendInfo {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ZZLjava/lang/String;Lru/garde/logstore/backend/GardeLogBackendStatus;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ZZLjava/lang/String;Lru/garde/logstore/backend/GardeLogBackendStatus;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()Ljava/lang/String;
+	public final fun component5 ()Z
+	public final fun component6 ()Z
+	public final fun component7 ()Ljava/lang/String;
+	public final fun component8 ()Lru/garde/logstore/backend/GardeLogBackendStatus;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ZZLjava/lang/String;Lru/garde/logstore/backend/GardeLogBackendStatus;)Lru/garde/logstore/backend/GardeLogBackendInfo;
+	public static synthetic fun copy$default (Lru/garde/logstore/backend/GardeLogBackendInfo;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ZZLjava/lang/String;Lru/garde/logstore/backend/GardeLogBackendStatus;ILjava/lang/Object;)Lru/garde/logstore/backend/GardeLogBackendInfo;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAvailable ()Z
+	public final fun getDisplayName ()Ljava/lang/String;
+	public final fun getExperimental ()Z
+	public final fun getId ()Ljava/lang/String;
+	public final fun getLanguage ()Ljava/lang/String;
+	public final fun getPlatform ()Ljava/lang/String;
+	public final fun getReasonUnavailable ()Ljava/lang/String;
+	public final fun getStatus ()Lru/garde/logstore/backend/GardeLogBackendStatus;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class ru/garde/logstore/backend/GardeLogBackendMode : java/lang/Enum {
+	public static final field ANDROID Lru/garde/logstore/backend/GardeLogBackendMode;
+	public static final field AUTO Lru/garde/logstore/backend/GardeLogBackendMode;
+	public static final field CPP_NATIVE Lru/garde/logstore/backend/GardeLogBackendMode;
+	public static final field CSHARP_SERVICE Lru/garde/logstore/backend/GardeLogBackendMode;
+	public static final field C_NATIVE Lru/garde/logstore/backend/GardeLogBackendMode;
+	public static final field JVM Lru/garde/logstore/backend/GardeLogBackendMode;
+	public static final field MINECRAFT_JVM Lru/garde/logstore/backend/GardeLogBackendMode;
+	public static final field RUST_NATIVE Lru/garde/logstore/backend/GardeLogBackendMode;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lru/garde/logstore/backend/GardeLogBackendMode;
+	public static fun values ()[Lru/garde/logstore/backend/GardeLogBackendMode;
+}
+
+public abstract interface class ru/garde/logstore/backend/GardeLogBackendProvider {
+	public abstract fun getDescriptor ()Lru/garde/logstore/backend/GardeLogBackendDescriptor;
+	public abstract fun open (Ljava/nio/file/Path;Ljava/lang/String;Lru/garde/logstore/core/LogStoreOptions;)Lru/garde/logstore/backend/GardeLogBackend;
+}
+
+public final class ru/garde/logstore/backend/GardeLogBackendProviderConflictException : ru/garde/logstore/backend/GardeLogBackendException {
+	public fun <init> (Lru/garde/logstore/backend/GardeLogBackendMode;Ljava/util/List;)V
+	public final fun getMode ()Lru/garde/logstore/backend/GardeLogBackendMode;
+	public final fun getProviderClasses ()Ljava/util/List;
+}
+
+public final class ru/garde/logstore/backend/GardeLogBackendSelection : java/lang/AutoCloseable {
+	public fun <init> (Lru/garde/logstore/backend/GardeLogBackend;Lru/garde/logstore/backend/GardeLogBackendMode;Lru/garde/logstore/backend/GardeLogBackendMode;)V
+	public fun <init> (Lru/garde/logstore/backend/GardeLogBackend;Lru/garde/logstore/backend/GardeLogBackendMode;Lru/garde/logstore/backend/GardeLogBackendMode;Ljava/lang/String;)V
+	public fun <init> (Lru/garde/logstore/backend/GardeLogBackend;Lru/garde/logstore/backend/GardeLogBackendMode;Lru/garde/logstore/backend/GardeLogBackendMode;Ljava/lang/String;Lru/garde/logstore/backend/GardeLogBackendMode;)V
+	public fun <init> (Lru/garde/logstore/backend/GardeLogBackend;Lru/garde/logstore/backend/GardeLogBackendMode;Lru/garde/logstore/backend/GardeLogBackendMode;Ljava/lang/String;Lru/garde/logstore/backend/GardeLogBackendMode;Ljava/util/Set;)V
+	public synthetic fun <init> (Lru/garde/logstore/backend/GardeLogBackend;Lru/garde/logstore/backend/GardeLogBackendMode;Lru/garde/logstore/backend/GardeLogBackendMode;Ljava/lang/String;Lru/garde/logstore/backend/GardeLogBackendMode;Ljava/util/Set;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun close ()V
+	public final fun getBackend ()Lru/garde/logstore/backend/GardeLogBackend;
+	public final fun getFallbackReason ()Ljava/lang/String;
+	public final fun getRequestedMode ()Lru/garde/logstore/backend/GardeLogBackendMode;
+	public final fun getRequiredCapabilities ()Ljava/util/Set;
+	public final fun getResolvedMode ()Lru/garde/logstore/backend/GardeLogBackendMode;
+	public final fun getSelectedMode ()Lru/garde/logstore/backend/GardeLogBackendMode;
+	public final fun getUsedFallback ()Z
+}
+
+public final class ru/garde/logstore/backend/GardeLogBackendStatus : java/lang/Enum {
+	public static final field EXPERIMENTAL Lru/garde/logstore/backend/GardeLogBackendStatus;
+	public static final field STABLE Lru/garde/logstore/backend/GardeLogBackendStatus;
+	public static final field UNAVAILABLE Lru/garde/logstore/backend/GardeLogBackendStatus;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lru/garde/logstore/backend/GardeLogBackendStatus;
+	public static fun values ()[Lru/garde/logstore/backend/GardeLogBackendStatus;
+}
+
+public final class ru/garde/logstore/backend/GardeLogBackendUnavailableException : ru/garde/logstore/backend/GardeLogBackendException {
+	public fun <init> (Ljava/lang/String;Ljava/lang/Throwable;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/Throwable;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+}
+
+public class ru/garde/logstore/core/CorruptedRecordException : ru/garde/logstore/core/LogStoreException {
+	public fun <init> (Ljava/lang/String;Ljava/lang/Long;Ljava/lang/Throwable;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/Long;Ljava/lang/Throwable;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getOffset ()Ljava/lang/Long;
+}
+
+public final class ru/garde/logstore/core/DurabilityMode : java/lang/Enum {
+	public static final field DATA_AND_INDEX Lru/garde/logstore/core/DurabilityMode;
+	public static final field DATA_ONLY Lru/garde/logstore/core/DurabilityMode;
+	public static final field NONE Lru/garde/logstore/core/DurabilityMode;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lru/garde/logstore/core/DurabilityMode;
+	public static fun values ()[Lru/garde/logstore/core/DurabilityMode;
+}
+
+public final class ru/garde/logstore/core/IndexFileIssue : ru/garde/logstore/core/LogVerifyIssue {
+	public fun <init> (Lru/garde/logstore/core/LogVerifyIssueKind;Ljava/lang/String;)V
+	public final fun component1 ()Lru/garde/logstore/core/LogVerifyIssueKind;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun copy (Lru/garde/logstore/core/LogVerifyIssueKind;Ljava/lang/String;)Lru/garde/logstore/core/IndexFileIssue;
+	public static synthetic fun copy$default (Lru/garde/logstore/core/IndexFileIssue;Lru/garde/logstore/core/LogVerifyIssueKind;Ljava/lang/String;ILjava/lang/Object;)Lru/garde/logstore/core/IndexFileIssue;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getKind ()Lru/garde/logstore/core/LogVerifyIssueKind;
+	public fun getMessage ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class ru/garde/logstore/core/IndexMismatchIssue : ru/garde/logstore/core/LogVerifyIssue {
+	public fun <init> (Lru/garde/logstore/core/LogRecordMeta;Lru/garde/logstore/core/LogRecordMeta;)V
+	public final fun component1 ()Lru/garde/logstore/core/LogRecordMeta;
+	public final fun component2 ()Lru/garde/logstore/core/LogRecordMeta;
+	public final fun copy (Lru/garde/logstore/core/LogRecordMeta;Lru/garde/logstore/core/LogRecordMeta;)Lru/garde/logstore/core/IndexMismatchIssue;
+	public static synthetic fun copy$default (Lru/garde/logstore/core/IndexMismatchIssue;Lru/garde/logstore/core/LogRecordMeta;Lru/garde/logstore/core/LogRecordMeta;ILjava/lang/Object;)Lru/garde/logstore/core/IndexMismatchIssue;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getActual ()Lru/garde/logstore/core/LogRecordMeta;
+	public final fun getExpected ()Lru/garde/logstore/core/LogRecordMeta;
+	public fun getKind ()Lru/garde/logstore/core/LogVerifyIssueKind;
+	public fun getMessage ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class ru/garde/logstore/core/InvalidLogFormatException : ru/garde/logstore/core/LogStoreException {
+	public fun <init> (Ljava/lang/String;Ljava/lang/Throwable;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/Throwable;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+}
+
+public final class ru/garde/logstore/core/LogFileIssue : ru/garde/logstore/core/LogVerifyIssue {
+	public fun <init> (Lru/garde/logstore/core/LogVerifyIssueKind;Ljava/lang/String;Ljava/lang/Long;)V
+	public synthetic fun <init> (Lru/garde/logstore/core/LogVerifyIssueKind;Ljava/lang/String;Ljava/lang/Long;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Lru/garde/logstore/core/LogVerifyIssueKind;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/lang/Long;
+	public final fun copy (Lru/garde/logstore/core/LogVerifyIssueKind;Ljava/lang/String;Ljava/lang/Long;)Lru/garde/logstore/core/LogFileIssue;
+	public static synthetic fun copy$default (Lru/garde/logstore/core/LogFileIssue;Lru/garde/logstore/core/LogVerifyIssueKind;Ljava/lang/String;Ljava/lang/Long;ILjava/lang/Object;)Lru/garde/logstore/core/LogFileIssue;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getKind ()Lru/garde/logstore/core/LogVerifyIssueKind;
+	public fun getMessage ()Ljava/lang/String;
+	public final fun getOffset ()Ljava/lang/Long;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class ru/garde/logstore/core/LogRecord {
+	public fun <init> (JJII[B)V
+	public final fun copy (JJII[B)Lru/garde/logstore/core/LogRecord;
+	public static synthetic fun copy$default (Lru/garde/logstore/core/LogRecord;JJII[BILjava/lang/Object;)Lru/garde/logstore/core/LogRecord;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getFlags ()I
+	public final fun getId ()J
+	public final fun getPayload ()[B
+	public final fun getTimestampMillis ()J
+	public final fun getType ()I
+	public fun hashCode ()I
+	public final fun payloadAsString (Ljava/nio/charset/Charset;)Ljava/lang/String;
+	public static synthetic fun payloadAsString$default (Lru/garde/logstore/core/LogRecord;Ljava/nio/charset/Charset;ILjava/lang/Object;)Ljava/lang/String;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class ru/garde/logstore/core/LogRecordMeta {
+	public fun <init> (JJIIJI)V
+	public final fun component1 ()J
+	public final fun component2 ()J
+	public final fun component3 ()I
+	public final fun component4 ()I
+	public final fun component5 ()J
+	public final fun component6 ()I
+	public final fun copy (JJIIJI)Lru/garde/logstore/core/LogRecordMeta;
+	public static synthetic fun copy$default (Lru/garde/logstore/core/LogRecordMeta;JJIIJIILjava/lang/Object;)Lru/garde/logstore/core/LogRecordMeta;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getFlags ()I
+	public final fun getId ()J
+	public final fun getLength ()I
+	public final fun getOffset ()J
+	public final fun getTimestampMillis ()J
+	public final fun getType ()I
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class ru/garde/logstore/core/LogRepairResult {
+	public fun <init> (ZIJLjava/util/List;)V
+	public synthetic fun <init> (ZIJLjava/util/List;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Z
+	public final fun component2 ()I
+	public final fun component3 ()J
+	public final fun component4 ()Ljava/util/List;
+	public final fun copy (ZIJLjava/util/List;)Lru/garde/logstore/core/LogRepairResult;
+	public static synthetic fun copy$default (Lru/garde/logstore/core/LogRepairResult;ZIJLjava/util/List;ILjava/lang/Object;)Lru/garde/logstore/core/LogRepairResult;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getChanged ()Z
+	public final fun getIssues ()Ljava/util/List;
+	public final fun getRecordsRecovered ()I
+	public final fun getTruncatedBytes ()J
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class ru/garde/logstore/core/LogStoreClosedException : ru/garde/logstore/core/LogStoreException {
+	public fun <init> ()V
+	public fun <init> (Ljava/lang/String;)V
+	public synthetic fun <init> (Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+}
+
+public abstract class ru/garde/logstore/core/LogStoreException : java/io/IOException {
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/Throwable;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/Throwable;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+}
+
+public final class ru/garde/logstore/core/LogStoreLockedException : ru/garde/logstore/core/LogStoreException {
+	public fun <init> (Ljava/lang/String;Ljava/lang/Throwable;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/Throwable;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+}
+
+public final class ru/garde/logstore/core/LogStoreOptions {
+	public fun <init> ()V
+	public fun <init> (ZZZZZIZLru/garde/logstore/core/DurabilityMode;ZI)V
+	public synthetic fun <init> (ZZZZZIZLru/garde/logstore/core/DurabilityMode;ZIILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Z
+	public final fun component10 ()I
+	public final fun component2 ()Z
+	public final fun component3 ()Z
+	public final fun component4 ()Z
+	public final fun component5 ()Z
+	public final fun component6 ()I
+	public final fun component7 ()Z
+	public final fun component8 ()Lru/garde/logstore/core/DurabilityMode;
+	public final fun component9 ()Z
+	public final fun copy (ZZZZZIZLru/garde/logstore/core/DurabilityMode;ZI)Lru/garde/logstore/core/LogStoreOptions;
+	public static synthetic fun copy$default (Lru/garde/logstore/core/LogStoreOptions;ZZZZZIZLru/garde/logstore/core/DurabilityMode;ZIILjava/lang/Object;)Lru/garde/logstore/core/LogStoreOptions;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getCreateIfMissing ()Z
+	public final fun getDurabilityMode ()Lru/garde/logstore/core/DurabilityMode;
+	public final fun getFlushOnAppend ()Z
+	public final fun getMaxListRecords ()I
+	public final fun getMaxPayloadBytes ()I
+	public final fun getReadOnly ()Z
+	public final fun getRebuildIndexIfCorrupt ()Z
+	public final fun getRebuildIndexIfMissing ()Z
+	public final fun getRebuildIndexIfOutOfSync ()Z
+	public final fun getVerifyOnOpen ()Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class ru/garde/logstore/core/LogVerifyIssue {
+	public abstract fun getKind ()Lru/garde/logstore/core/LogVerifyIssueKind;
+	public abstract fun getMessage ()Ljava/lang/String;
+}
+
+public final class ru/garde/logstore/core/LogVerifyIssueKind : java/lang/Enum {
+	public static final field CORRUPTED_RECORD Lru/garde/logstore/core/LogVerifyIssueKind;
+	public static final field CRC_MISMATCH Lru/garde/logstore/core/LogVerifyIssueKind;
+	public static final field DUPLICATE_ID Lru/garde/logstore/core/LogVerifyIssueKind;
+	public static final field INDEX_CORRUPT Lru/garde/logstore/core/LogVerifyIssueKind;
+	public static final field INDEX_MISSING Lru/garde/logstore/core/LogVerifyIssueKind;
+	public static final field INDEX_OUT_OF_SYNC Lru/garde/logstore/core/LogVerifyIssueKind;
+	public static final field INVALID_ID Lru/garde/logstore/core/LogVerifyIssueKind;
+	public static final field INVALID_LENGTH Lru/garde/logstore/core/LogVerifyIssueKind;
+	public static final field INVALID_MAGIC Lru/garde/logstore/core/LogVerifyIssueKind;
+	public static final field NON_MONOTONIC_ID Lru/garde/logstore/core/LogVerifyIssueKind;
+	public static final field PARTIAL_LAST_RECORD Lru/garde/logstore/core/LogVerifyIssueKind;
+	public static final field UNSUPPORTED_VERSION Lru/garde/logstore/core/LogVerifyIssueKind;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lru/garde/logstore/core/LogVerifyIssueKind;
+	public static fun values ()[Lru/garde/logstore/core/LogVerifyIssueKind;
+}
+
+public final class ru/garde/logstore/core/LogVerifyResult {
+	public static final field Companion Lru/garde/logstore/core/LogVerifyResult$Companion;
+	public fun <init> (ZIILjava/util/List;)V
+	public synthetic fun <init> (ZIILjava/util/List;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Z
+	public final fun component2 ()I
+	public final fun component3 ()I
+	public final fun component4 ()Ljava/util/List;
+	public final fun copy (ZIILjava/util/List;)Lru/garde/logstore/core/LogVerifyResult;
+	public static synthetic fun copy$default (Lru/garde/logstore/core/LogVerifyResult;ZIILjava/util/List;ILjava/lang/Object;)Lru/garde/logstore/core/LogVerifyResult;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getIndexEntryCount ()I
+	public final fun getIssues ()Ljava/util/List;
+	public final fun getRecordCount ()I
+	public fun hashCode ()I
+	public final fun isValid ()Z
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class ru/garde/logstore/core/LogVerifyResult$Companion {
+	public final fun invalid (IILjava/util/List;)Lru/garde/logstore/core/LogVerifyResult;
+	public final fun valid (II)Lru/garde/logstore/core/LogVerifyResult;
+}
+
+public final class ru/garde/logstore/core/PartialRecordException : ru/garde/logstore/core/CorruptedRecordException {
+	public fun <init> (Ljava/lang/String;JLjava/lang/Long;JLjava/lang/Throwable;)V
+	public synthetic fun <init> (Ljava/lang/String;JLjava/lang/Long;JLjava/lang/Throwable;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getAvailableBytes ()J
+	public final fun getExpectedBytes ()Ljava/lang/Long;
+}
+
+public final class ru/garde/logstore/core/ReadOnlyLogStoreException : ru/garde/logstore/core/LogStoreException {
+	public fun <init> ()V
+	public fun <init> (Ljava/lang/String;)V
+	public synthetic fun <init> (Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+}
+
+public final class ru/garde/logstore/core/UnsupportedLogVersionException : ru/garde/logstore/core/LogStoreException {
+	public fun <init> (Ljava/lang/String;Ljava/lang/Throwable;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/Throwable;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+}
+

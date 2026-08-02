@@ -1,0 +1,260 @@
+public final class ru/garde/logstore/minecraft/MinecraftLogAdapter {
+	public fun <init> (Lru/garde/logstore/GardeLogStore;Lru/garde/logstore/minecraft/MinecraftLogEnvironment;)V
+	public synthetic fun <init> (Lru/garde/logstore/GardeLogStore;Lru/garde/logstore/minecraft/MinecraftLogEnvironment;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun append (Lru/garde/logstore/minecraft/MinecraftLogEntryBuilder;I)J
+	public final fun append (Lru/garde/logstore/minecraft/MinecraftLogPayload;I)J
+	public static synthetic fun append$default (Lru/garde/logstore/minecraft/MinecraftLogAdapter;Lru/garde/logstore/minecraft/MinecraftLogEntryBuilder;IILjava/lang/Object;)J
+	public static synthetic fun append$default (Lru/garde/logstore/minecraft/MinecraftLogAdapter;Lru/garde/logstore/minecraft/MinecraftLogPayload;IILjava/lang/Object;)J
+	public final fun getEnvironment ()Lru/garde/logstore/minecraft/MinecraftLogEnvironment;
+}
+
+public final class ru/garde/logstore/minecraft/MinecraftLogDirections {
+	public static final field INCOMING Ljava/lang/String;
+	public static final field INSTANCE Lru/garde/logstore/minecraft/MinecraftLogDirections;
+	public static final field LOCAL Ljava/lang/String;
+	public static final field OUTGOING Ljava/lang/String;
+}
+
+public final class ru/garde/logstore/minecraft/MinecraftLogEntryBuilder {
+	public static final field Companion Lru/garde/logstore/minecraft/MinecraftLogEntryBuilder$Companion;
+	public synthetic fun <init> (Lru/garde/logstore/minecraft/MinecraftLogEventType;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun build ()Lru/garde/logstore/minecraft/MinecraftLogPayload;
+	public static final fun chat ()Lru/garde/logstore/minecraft/MinecraftLogEntryBuilder;
+	public static final fun command ()Lru/garde/logstore/minecraft/MinecraftLogEntryBuilder;
+	public static final fun custom ()Lru/garde/logstore/minecraft/MinecraftLogEntryBuilder;
+	public static final fun death ()Lru/garde/logstore/minecraft/MinecraftLogEntryBuilder;
+	public final fun direction (Ljava/lang/String;)Lru/garde/logstore/minecraft/MinecraftLogEntryBuilder;
+	public final fun environment (Lru/garde/logstore/minecraft/MinecraftLogEnvironment;)Lru/garde/logstore/minecraft/MinecraftLogEntryBuilder;
+	public static final fun join ()Lru/garde/logstore/minecraft/MinecraftLogEntryBuilder;
+	public final fun jsonText (Ljava/lang/String;)Lru/garde/logstore/minecraft/MinecraftLogEntryBuilder;
+	public static final fun leave ()Lru/garde/logstore/minecraft/MinecraftLogEntryBuilder;
+	public final fun plainText (Ljava/lang/String;)Lru/garde/logstore/minecraft/MinecraftLogEntryBuilder;
+	public final fun playerName (Ljava/lang/String;)Lru/garde/logstore/minecraft/MinecraftLogEntryBuilder;
+	public final fun playerUuid (Ljava/lang/String;)Lru/garde/logstore/minecraft/MinecraftLogEntryBuilder;
+	public final fun serverId (Ljava/lang/String;)Lru/garde/logstore/minecraft/MinecraftLogEntryBuilder;
+	public final fun source (Ljava/lang/String;)Lru/garde/logstore/minecraft/MinecraftLogEntryBuilder;
+	public final fun timestampMillis (J)Lru/garde/logstore/minecraft/MinecraftLogEntryBuilder;
+	public final fun worldId (Ljava/lang/String;)Lru/garde/logstore/minecraft/MinecraftLogEntryBuilder;
+}
+
+public final class ru/garde/logstore/minecraft/MinecraftLogEntryBuilder$Companion {
+	public final fun chat ()Lru/garde/logstore/minecraft/MinecraftLogEntryBuilder;
+	public final fun command ()Lru/garde/logstore/minecraft/MinecraftLogEntryBuilder;
+	public final fun custom ()Lru/garde/logstore/minecraft/MinecraftLogEntryBuilder;
+	public final fun death ()Lru/garde/logstore/minecraft/MinecraftLogEntryBuilder;
+	public final fun join ()Lru/garde/logstore/minecraft/MinecraftLogEntryBuilder;
+	public final fun leave ()Lru/garde/logstore/minecraft/MinecraftLogEntryBuilder;
+}
+
+public final class ru/garde/logstore/minecraft/MinecraftLogEnvironment {
+	public fun <init> ()V
+	public fun <init> (Lru/garde/logstore/minecraft/MinecraftLogPlatform;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+	public synthetic fun <init> (Lru/garde/logstore/minecraft/MinecraftLogPlatform;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Lru/garde/logstore/minecraft/MinecraftLogPlatform;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()Ljava/lang/String;
+	public final fun component5 ()Ljava/lang/String;
+	public final fun component6 ()Ljava/lang/String;
+	public final fun copy (Lru/garde/logstore/minecraft/MinecraftLogPlatform;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lru/garde/logstore/minecraft/MinecraftLogEnvironment;
+	public static synthetic fun copy$default (Lru/garde/logstore/minecraft/MinecraftLogEnvironment;Lru/garde/logstore/minecraft/MinecraftLogPlatform;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lru/garde/logstore/minecraft/MinecraftLogEnvironment;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getDimension ()Ljava/lang/String;
+	public final fun getPlatform ()Lru/garde/logstore/minecraft/MinecraftLogPlatform;
+	public final fun getServerId ()Ljava/lang/String;
+	public final fun getServerName ()Ljava/lang/String;
+	public final fun getWorldId ()Ljava/lang/String;
+	public final fun getWorldName ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class ru/garde/logstore/minecraft/MinecraftLogEventType : java/lang/Enum {
+	public static final field CHAT Lru/garde/logstore/minecraft/MinecraftLogEventType;
+	public static final field COMMAND Lru/garde/logstore/minecraft/MinecraftLogEventType;
+	public static final field CUSTOM Lru/garde/logstore/minecraft/MinecraftLogEventType;
+	public static final field DEATH Lru/garde/logstore/minecraft/MinecraftLogEventType;
+	public static final field JOIN Lru/garde/logstore/minecraft/MinecraftLogEventType;
+	public static final field LEAVE Lru/garde/logstore/minecraft/MinecraftLogEventType;
+	public static final field MOD_EVENT Lru/garde/logstore/minecraft/MinecraftLogEventType;
+	public static final field PLUGIN_EVENT Lru/garde/logstore/minecraft/MinecraftLogEventType;
+	public static final field SERVER_START Lru/garde/logstore/minecraft/MinecraftLogEventType;
+	public static final field SERVER_STOP Lru/garde/logstore/minecraft/MinecraftLogEventType;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public final fun getWireName ()Ljava/lang/String;
+	public static fun valueOf (Ljava/lang/String;)Lru/garde/logstore/minecraft/MinecraftLogEventType;
+	public static fun values ()[Lru/garde/logstore/minecraft/MinecraftLogEventType;
+}
+
+public final class ru/garde/logstore/minecraft/MinecraftLogKinds {
+	public static final field ACTION_BAR Ljava/lang/String;
+	public static final field CHAT Ljava/lang/String;
+	public static final field COMMAND Ljava/lang/String;
+	public static final field GAME_INFO Ljava/lang/String;
+	public static final field INSTANCE Lru/garde/logstore/minecraft/MinecraftLogKinds;
+	public static final field SYSTEM Ljava/lang/String;
+	public static final field TITLE Ljava/lang/String;
+	public static final field WHISPER Ljava/lang/String;
+}
+
+public final class ru/garde/logstore/minecraft/MinecraftLogPayload {
+	public fun <init> (ILjava/lang/String;Ljava/lang/String;JLjava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ZZLjava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+	public synthetic fun <init> (ILjava/lang/String;Ljava/lang/String;JLjava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ZZLjava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()I
+	public final fun component10 ()Ljava/lang/String;
+	public final fun component11 ()Ljava/lang/String;
+	public final fun component12 ()Ljava/lang/String;
+	public final fun component13 ()Ljava/lang/String;
+	public final fun component14 ()Ljava/lang/String;
+	public final fun component15 ()Ljava/lang/String;
+	public final fun component16 ()Ljava/lang/String;
+	public final fun component17 ()Ljava/lang/String;
+	public final fun component18 ()Ljava/lang/String;
+	public final fun component19 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component20 ()Ljava/lang/String;
+	public final fun component21 ()Ljava/lang/String;
+	public final fun component22 ()Ljava/lang/String;
+	public final fun component23 ()Ljava/lang/String;
+	public final fun component24 ()Ljava/lang/String;
+	public final fun component25 ()Ljava/lang/String;
+	public final fun component26 ()Ljava/lang/String;
+	public final fun component27 ()Z
+	public final fun component28 ()Z
+	public final fun component29 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component30 ()Ljava/lang/String;
+	public final fun component31 ()Ljava/lang/String;
+	public final fun component32 ()Ljava/lang/String;
+	public final fun component4 ()J
+	public final fun component5 ()Ljava/lang/String;
+	public final fun component6 ()Ljava/lang/String;
+	public final fun component7 ()Ljava/lang/String;
+	public final fun component8 ()Ljava/lang/String;
+	public final fun component9 ()Ljava/lang/String;
+	public final fun copy (ILjava/lang/String;Ljava/lang/String;JLjava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ZZLjava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lru/garde/logstore/minecraft/MinecraftLogPayload;
+	public static synthetic fun copy$default (Lru/garde/logstore/minecraft/MinecraftLogPayload;ILjava/lang/String;Ljava/lang/String;JLjava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ZZLjava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lru/garde/logstore/minecraft/MinecraftLogPayload;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getBodyJson ()Ljava/lang/String;
+	public final fun getBodyPlain ()Ljava/lang/String;
+	public final fun getChannel ()Ljava/lang/String;
+	public final fun getClickEventKinds ()Ljava/lang/String;
+	public final fun getDimension ()Ljava/lang/String;
+	public final fun getDirection ()Ljava/lang/String;
+	public final fun getHasClickEvents ()Z
+	public final fun getHasHoverEvents ()Z
+	public final fun getHoverEventKinds ()Ljava/lang/String;
+	public final fun getKind ()Ljava/lang/String;
+	public final fun getLanguage ()Ljava/lang/String;
+	public final fun getMessageJson ()Ljava/lang/String;
+	public final fun getMessagePlain ()Ljava/lang/String;
+	public final fun getPlainText ()Ljava/lang/String;
+	public final fun getPlayer ()Ljava/lang/String;
+	public final fun getRankPrefixJson ()Ljava/lang/String;
+	public final fun getRankPrefixPlain ()Ljava/lang/String;
+	public final fun getRawTextJson ()Ljava/lang/String;
+	public final fun getReadableLine ()Ljava/lang/String;
+	public final fun getSchema ()I
+	public final fun getSenderDisplayNameJson ()Ljava/lang/String;
+	public final fun getSenderDisplayNamePlain ()Ljava/lang/String;
+	public final fun getSenderName ()Ljava/lang/String;
+	public final fun getSenderUuid ()Ljava/lang/String;
+	public final fun getServer ()Ljava/lang/String;
+	public final fun getServerAddress ()Ljava/lang/String;
+	public final fun getServerName ()Ljava/lang/String;
+	public final fun getSessionId ()Ljava/lang/String;
+	public final fun getSource ()Ljava/lang/String;
+	public final fun getTimestampMillis ()J
+	public final fun getWorld ()Ljava/lang/String;
+	public final fun getWorldName ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class ru/garde/logstore/minecraft/MinecraftLogPayloadCodec {
+	public static final field INSTANCE Lru/garde/logstore/minecraft/MinecraftLogPayloadCodec;
+	public final fun decode ([B)Lru/garde/logstore/minecraft/MinecraftLogPayload;
+	public final fun decodeFromString (Ljava/lang/String;)Lru/garde/logstore/minecraft/MinecraftLogPayload;
+	public final fun encode (Lru/garde/logstore/minecraft/MinecraftLogPayload;)[B
+	public final fun encodeToString (Lru/garde/logstore/minecraft/MinecraftLogPayload;)Ljava/lang/String;
+}
+
+public final class ru/garde/logstore/minecraft/MinecraftLogPayloadMigration {
+	public static final field INSTANCE Lru/garde/logstore/minecraft/MinecraftLogPayloadMigration;
+	public final fun toSchema2 (Lru/garde/logstore/minecraft/MinecraftLogPayload;)Lru/garde/logstore/minecraft/MinecraftLogPayload;
+}
+
+public final class ru/garde/logstore/minecraft/MinecraftLogPayloadValidation {
+	public static final field INSTANCE Lru/garde/logstore/minecraft/MinecraftLogPayloadValidation;
+	public static final field MAX_FIELD_CHARS I
+	public final fun validate (Lru/garde/logstore/minecraft/MinecraftLogPayload;Z)V
+	public static synthetic fun validate$default (Lru/garde/logstore/minecraft/MinecraftLogPayloadValidation;Lru/garde/logstore/minecraft/MinecraftLogPayload;ZILjava/lang/Object;)V
+}
+
+public final class ru/garde/logstore/minecraft/MinecraftLogPayloadView {
+	public static final field INSTANCE Lru/garde/logstore/minecraft/MinecraftLogPayloadView;
+	public final fun displayLine (Lru/garde/logstore/minecraft/MinecraftLogPayload;)Ljava/lang/String;
+	public final fun searchableText (Lru/garde/logstore/minecraft/MinecraftLogPayload;)Ljava/lang/String;
+}
+
+public final class ru/garde/logstore/minecraft/MinecraftLogPayloads {
+	public static final field INSTANCE Lru/garde/logstore/minecraft/MinecraftLogPayloads;
+	public final fun incomingChat (JLjava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ZZLjava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lru/garde/logstore/minecraft/MinecraftLogPayload;
+	public static synthetic fun incomingChat$default (Lru/garde/logstore/minecraft/MinecraftLogPayloads;JLjava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ZZLjava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lru/garde/logstore/minecraft/MinecraftLogPayload;
+	public final fun outgoingChat (JLjava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lru/garde/logstore/minecraft/MinecraftLogPayload;
+	public static synthetic fun outgoingChat$default (Lru/garde/logstore/minecraft/MinecraftLogPayloads;JLjava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lru/garde/logstore/minecraft/MinecraftLogPayload;
+	public final fun outgoingCommand (JLjava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lru/garde/logstore/minecraft/MinecraftLogPayload;
+	public static synthetic fun outgoingCommand$default (Lru/garde/logstore/minecraft/MinecraftLogPayloads;JLjava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lru/garde/logstore/minecraft/MinecraftLogPayload;
+	public final fun system (JLjava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Z)Lru/garde/logstore/minecraft/MinecraftLogPayload;
+	public static synthetic fun system$default (Lru/garde/logstore/minecraft/MinecraftLogPayloads;JLjava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ZILjava/lang/Object;)Lru/garde/logstore/minecraft/MinecraftLogPayload;
+	public final fun whisperIncoming (JLjava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lru/garde/logstore/minecraft/MinecraftLogPayload;
+	public static synthetic fun whisperIncoming$default (Lru/garde/logstore/minecraft/MinecraftLogPayloads;JLjava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lru/garde/logstore/minecraft/MinecraftLogPayload;
+	public final fun whisperOutgoing (JLjava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lru/garde/logstore/minecraft/MinecraftLogPayload;
+	public static synthetic fun whisperOutgoing$default (Lru/garde/logstore/minecraft/MinecraftLogPayloads;JLjava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lru/garde/logstore/minecraft/MinecraftLogPayload;
+}
+
+public final class ru/garde/logstore/minecraft/MinecraftLogPlatform : java/lang/Enum {
+	public static final field BUKKIT Lru/garde/logstore/minecraft/MinecraftLogPlatform;
+	public static final field FABRIC Lru/garde/logstore/minecraft/MinecraftLogPlatform;
+	public static final field FORGE Lru/garde/logstore/minecraft/MinecraftLogPlatform;
+	public static final field GENERIC Lru/garde/logstore/minecraft/MinecraftLogPlatform;
+	public static final field NEOFORGE Lru/garde/logstore/minecraft/MinecraftLogPlatform;
+	public static final field PAPER Lru/garde/logstore/minecraft/MinecraftLogPlatform;
+	public static final field SPONGE Lru/garde/logstore/minecraft/MinecraftLogPlatform;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lru/garde/logstore/minecraft/MinecraftLogPlatform;
+	public static fun values ()[Lru/garde/logstore/minecraft/MinecraftLogPlatform;
+}
+
+public final class ru/garde/logstore/minecraft/MinecraftLogRecordTypes {
+	public static final field ACTION_BAR I
+	public static final field CHAT_INCOMING I
+	public static final field CHAT_OUTGOING I
+	public static final field COMMAND_OUTGOING I
+	public static final field GAME_INFO I
+	public static final field INSTANCE Lru/garde/logstore/minecraft/MinecraftLogRecordTypes;
+	public static final field SYSTEM I
+	public static final field TITLE I
+	public static final field WHISPER_INCOMING I
+	public static final field WHISPER_OUTGOING I
+}
+
+public final class ru/garde/logstore/minecraft/MinecraftLogRecords {
+	public static final field INSTANCE Lru/garde/logstore/minecraft/MinecraftLogRecords;
+	public final fun appendTo (Lru/garde/logstore/GardeLogStore;Lru/garde/logstore/minecraft/MinecraftLogPayload;I)J
+	public static synthetic fun appendTo$default (Lru/garde/logstore/minecraft/MinecraftLogRecords;Lru/garde/logstore/GardeLogStore;Lru/garde/logstore/minecraft/MinecraftLogPayload;IILjava/lang/Object;)J
+	public final fun fromRecord (Lru/garde/logstore/core/LogRecord;)Lru/garde/logstore/minecraft/MinecraftLogPayload;
+	public final fun payloadBytes (Lru/garde/logstore/minecraft/MinecraftLogPayload;)[B
+	public final fun toRecord (Lru/garde/logstore/minecraft/MinecraftLogPayload;IJI)Lru/garde/logstore/core/LogRecord;
+	public static synthetic fun toRecord$default (Lru/garde/logstore/minecraft/MinecraftLogRecords;Lru/garde/logstore/minecraft/MinecraftLogPayload;IJIILjava/lang/Object;)Lru/garde/logstore/core/LogRecord;
+	public final fun typeFor (Lru/garde/logstore/minecraft/MinecraftLogPayload;)I
+}
+
+public final class ru/garde/logstore/minecraft/MinecraftLogStoragePresets {
+	public static final field AUDIT_STORE Ljava/lang/String;
+	public static final field CHAT_STORE Ljava/lang/String;
+	public static final field DEFAULT_DIRECTORY Ljava/lang/String;
+	public static final field EVENTS_STORE Ljava/lang/String;
+	public static final field INSTANCE Lru/garde/logstore/minecraft/MinecraftLogStoragePresets;
+}
+

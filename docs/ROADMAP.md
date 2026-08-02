@@ -1,22 +1,20 @@
 # Roadmap
 
-## Near Term
-- Stabilize JVM API.
-- Add examples for import, compression, JDBC, viewer, CLI, and Minecraft schema usage.
-- Add more corruption/recovery tests.
-- Add CLI packaging notes.
-- Improve import diagnostics.
+## Before 1.0
 
-## Later
-- Richer import workflows and mapping options.
-- Compression policy APIs on top of the payload helper.
-- More SQL integration examples with caller-supplied JDBC drivers.
-- Better benchmark suite.
-- Maven publishing.
+- broaden crash/fault-injection tests around short writes and failed rollback;
+- add long-running multi-process and very-large-index qualification;
+- add a tested JDBC database matrix without bundling drivers;
+- improve public KDoc/Javadoc and migration policy;
+- run sustained fuzzing and publish reproducible benchmark baselines;
+- qualify experimental C/C++/Rust/.NET readers on more operating systems.
 
-## Future / Optional
-- Graphical log viewer built on `ru.garde.logstore.viewer`.
-- Minecraft/Fabric/Paper/Bukkit adapters outside the core library for live text/component conversion.
-- Android backend.
-- JS backend.
-- Kotlin Multiplatform split if the API is redesigned for non-JVM targets.
+## Planned platforms
+
+Android needs a separate SDK-dependent module with app-internal storage,
+background I/O, lifecycle-safe close, and filesystem abstraction tests. It must
+not make the ordinary JVM build require Android SDK.
+
+Web/WASM is not implemented. The preferred design compiles the safe Rust parser
+to WASM, reads user-selected files locally, caps file sizes, and paginates
+results without uploading data. Until those tests exist, Web remains roadmap.

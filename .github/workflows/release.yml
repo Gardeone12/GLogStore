@@ -1,0 +1,62 @@
+name: Release artifacts
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  package:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4.2.2
+
+      - name: Set up Java 21
+        uses: actions/setup-java@v4.7.1
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Set up .NET 8
+        uses: actions/setup-dotnet@v4.3.1
+        with:
+          dotnet-version: "8.0.x"
+
+      - name: Set up Gradle cache
+        uses: gradle/actions/setup-gradle@v4.4.2
+
+      - name: Install Rust lint components
+        run: rustup component add rustfmt clippy
+
+      - name: Run strict cross-language integration gate
+        run: |
+          chmod +x ./gradlew ./scripts/*.sh
+          ./scripts/check-all.sh --strict
+
+      - name: Publish JVM modules locally
+        run: ./gradlew publishToMavenLocal
+
+      - name: Pack verified .NET reader
+        run: |
+          dotnet pack ./dotnet/GardeLogStore.Core/GardeLogStore.Core.csproj --configuration Release --output ./release-packages
+
+      - name: Collect JVM archives
+        run: |
+          mkdir -p ./release-packages/jvm
+          find . -path '*/build/libs/*.jar' -type f -exec cp {} ./release-packages/jvm/ \;
+
+      - name: Upload verified packages
+        uses: actions/upload-artifact@v4.6.2
+        with:
+          name: gardelogstore-packages
+          path: release-packages/**
+          if-no-files-found: error

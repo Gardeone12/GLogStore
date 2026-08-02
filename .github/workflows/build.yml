@@ -7,22 +7,90 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: build-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
-  build:
-    runs-on: ubuntu-latest
+  cross-platform:
+    name: ${{ matrix.os }} full check
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-22.04, windows-2022]
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v4.2.2
 
-      - name: Set up Java
-        uses: actions/setup-java@v4
+      - name: Set up Java 21
+        uses: actions/setup-java@v4.7.1
         with:
           distribution: temurin
-          java-version: 21
+          java-version: "21"
 
-      - name: Make Gradle wrapper executable
-        run: chmod +x ./gradlew
+      - name: Set up .NET 8
+        uses: actions/setup-dotnet@v4.3.1
+        with:
+          dotnet-version: "8.0.x"
 
-      - name: Build
-        run: ./gradlew build
+      - name: Set up Gradle cache
+        uses: gradle/actions/setup-gradle@v4.4.2
+
+      - name: Set up MSVC developer environment
+        if: runner.os == 'Windows'
+        uses: ilammy/msvc-dev-cmd@v1
+
+      - name: Install Rust lint components
+        shell: bash
+        run: rustup component add rustfmt clippy
+
+      - name: Make scripts executable
+        if: runner.os != 'Windows'
+        run: chmod +x ./gradlew ./scripts/*.sh
+
+      - name: Full Unix check
+        if: runner.os != 'Windows'
+        run: ./scripts/check-all.sh --strict
+
+      - name: Full Windows check
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: ./scripts/check-all.ps1 -Strict
+
+      - name: Upload test reports after failure
+        if: failure()
+        uses: actions/upload-artifact@v4.6.2
+        with:
+          name: test-reports-${{ matrix.os }}
+          if-no-files-found: ignore
+          path: |
+            **/build/reports/**
+            **/TestResults/**
+
+  unusual-path:
+    name: Windows Unicode and spaces path
+    runs-on: windows-2022
+    timeout-minutes: 25
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4.2.2
+
+      - name: Set up Java 21
+        uses: actions/setup-java@v4.7.1
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Copy and test from unusual path
+        shell: pwsh
+        run: |
+          $target = Join-Path $env:RUNNER_TEMP "Garde Log Юникод"
+          New-Item -ItemType Directory -Force -Path $target | Out-Null
+          Get-ChildItem -LiteralPath $env:GITHUB_WORKSPACE -Force |
+            Where-Object Name -ne ".git" |
+            Copy-Item -Destination $target -Recurse -Force
+          & (Join-Path $target "gradlew.bat") --project-dir $target clean test verifyTestVectors --no-parallel
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }

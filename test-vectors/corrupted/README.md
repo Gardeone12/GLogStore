@@ -1,0 +1,3 @@
+# corrupted
+
+Invalid GLOG magic.

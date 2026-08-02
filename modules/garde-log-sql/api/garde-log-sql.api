@@ -1,0 +1,75 @@
+public final class ru/garde/logstore/sql/GardeLogSql {
+	public static final field INSTANCE Lru/garde/logstore/sql/GardeLogSql;
+	public final fun createTableSql (Ljava/lang/String;)Ljava/lang/String;
+	public final fun exportToJdbc (Lru/garde/logstore/GardeLogStore;Ljava/sql/Connection;Ljava/lang/String;Lru/garde/logstore/export/LogExportRange;I)I
+	public final fun exportToJdbc (Lru/garde/logstore/GardeLogStore;Ljava/sql/Connection;Ljava/lang/String;Lru/garde/logstore/export/LogExportRange;Lru/garde/logstore/sql/SqlTransferOptions;)I
+	public static synthetic fun exportToJdbc$default (Lru/garde/logstore/sql/GardeLogSql;Lru/garde/logstore/GardeLogStore;Ljava/sql/Connection;Ljava/lang/String;Lru/garde/logstore/export/LogExportRange;IILjava/lang/Object;)I
+	public final fun importFromJdbc (Lru/garde/logstore/GardeLogStore;Ljava/sql/Connection;Ljava/lang/String;Lru/garde/logstore/sql/SqlTransferOptions;)I
+	public final fun importFromJdbc (Lru/garde/logstore/GardeLogStore;Ljava/sql/Connection;Ljava/lang/String;Z)I
+	public static synthetic fun importFromJdbc$default (Lru/garde/logstore/sql/GardeLogSql;Lru/garde/logstore/GardeLogStore;Ljava/sql/Connection;Ljava/lang/String;ZILjava/lang/Object;)I
+	public final fun importFromJdbcResult (Lru/garde/logstore/GardeLogStore;Ljava/sql/Connection;Ljava/lang/String;Lru/garde/logstore/sql/SqlTransferOptions;)Lru/garde/logstore/sql/SqlImportResult;
+	public static synthetic fun importFromJdbcResult$default (Lru/garde/logstore/sql/GardeLogSql;Lru/garde/logstore/GardeLogStore;Ljava/sql/Connection;Ljava/lang/String;Lru/garde/logstore/sql/SqlTransferOptions;ILjava/lang/Object;)Lru/garde/logstore/sql/SqlImportResult;
+}
+
+public final class ru/garde/logstore/sql/SqlDuplicateMode : java/lang/Enum {
+	public static final field IGNORE Lru/garde/logstore/sql/SqlDuplicateMode;
+	public static final field INSERT Lru/garde/logstore/sql/SqlDuplicateMode;
+	public static final field UPSERT Lru/garde/logstore/sql/SqlDuplicateMode;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lru/garde/logstore/sql/SqlDuplicateMode;
+	public static fun values ()[Lru/garde/logstore/sql/SqlDuplicateMode;
+}
+
+public final class ru/garde/logstore/sql/SqlImportException : java/io/IOException {
+	public fun <init> (Ljava/lang/String;Lru/garde/logstore/sql/SqlImportResult;Ljava/lang/Throwable;)V
+	public final fun getResult ()Lru/garde/logstore/sql/SqlImportResult;
+}
+
+public final class ru/garde/logstore/sql/SqlImportResult {
+	public fun <init> (IILjava/lang/Long;ZZZ)V
+	public final fun component1 ()I
+	public final fun component2 ()I
+	public final fun component3 ()Ljava/lang/Long;
+	public final fun component4 ()Z
+	public final fun component5 ()Z
+	public final fun component6 ()Z
+	public final fun copy (IILjava/lang/Long;ZZZ)Lru/garde/logstore/sql/SqlImportResult;
+	public static synthetic fun copy$default (Lru/garde/logstore/sql/SqlImportResult;IILjava/lang/Long;ZZZILjava/lang/Object;)Lru/garde/logstore/sql/SqlImportResult;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getCancelled ()Z
+	public final fun getCompleted ()Z
+	public final fun getLastImportedDatabaseId ()Ljava/lang/Long;
+	public final fun getPartial ()Z
+	public final fun getRecordsImported ()I
+	public final fun getRecordsRead ()I
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class ru/garde/logstore/sql/SqlTransferOptions {
+	public fun <init> ()V
+	public fun <init> (IIIZZLru/garde/logstore/sql/SqlDuplicateMode;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function0;)V
+	public synthetic fun <init> (IIIZZLru/garde/logstore/sql/SqlDuplicateMode;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function0;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()I
+	public final fun component2 ()I
+	public final fun component3 ()I
+	public final fun component4 ()Z
+	public final fun component5 ()Z
+	public final fun component6 ()Lru/garde/logstore/sql/SqlDuplicateMode;
+	public final fun component7 ()Lkotlin/jvm/functions/Function1;
+	public final fun component8 ()Lkotlin/jvm/functions/Function0;
+	public final fun copy (IIIZZLru/garde/logstore/sql/SqlDuplicateMode;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function0;)Lru/garde/logstore/sql/SqlTransferOptions;
+	public static synthetic fun copy$default (Lru/garde/logstore/sql/SqlTransferOptions;IIIZZLru/garde/logstore/sql/SqlDuplicateMode;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function0;ILjava/lang/Object;)Lru/garde/logstore/sql/SqlTransferOptions;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getBatchSize ()I
+	public final fun getDuplicateMode ()Lru/garde/logstore/sql/SqlDuplicateMode;
+	public final fun getFetchSize ()I
+	public final fun getManageTransaction ()Z
+	public final fun getMaxPayloadBytes ()I
+	public final fun getPreserveIds ()Z
+	public final fun getProgress ()Lkotlin/jvm/functions/Function1;
+	public fun hashCode ()I
+	public final fun isCancelled ()Lkotlin/jvm/functions/Function0;
+	public fun toString ()Ljava/lang/String;
+}
+

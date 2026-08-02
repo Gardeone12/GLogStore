@@ -1,0 +1,24 @@
+# Ktlint owns formatting. Public facade breadth and defensive parser branches
+# intentionally exceed generic application-code complexity thresholds.
+complexity:
+  active: false
+
+exceptions:
+  TooGenericExceptionCaught:
+    active: false
+
+style:
+  LoopWithTooManyJumpStatements:
+    active: false
+  MagicNumber:
+    active: false
+  MaxLineLength:
+    active: false
+  ReturnCount:
+    active: false
+  ThrowsCount:
+    active: false
+  UseCheckOrError:
+    active: false
+  UseRequire:
+    active: false

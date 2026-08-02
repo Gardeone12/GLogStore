@@ -1,61 +1,53 @@
-# Binary Format
+# Binary format v1
 
-GardeLogStore currently writes two files for each store: a `.glog` data file and
-a `.gidx` index file.
+All integers are signed, big-endian two's-complement values unless noted. File
+headers are eight bytes: four ASCII magic bytes followed by version `int32=1`.
 
-This is not encryption. Payload bytes are stored as plain binary data unless the
-caller explicitly wraps them before appending. The format may change before a
-stable release, and compatibility is not guaranteed before 1.0.0.
+## GLOG
 
-## `.glog`
+Magic is `GLOG`. Records follow immediately after the header.
 
-The `.glog` file is the append-only data file. It stores the file header and the
-complete binary records.
+| Relative offset | Size | Field |
+|---:|---:|---|
+| 0 | 4 | `storedLength` (bytes after this field) |
+| 4 | 8 | positive `id` |
+| 12 | 8 | `timestampMillis` |
+| 20 | 4 | application `type` |
+| 24 | 4 | application `flags` |
+| 28 | 4 | `payloadLength` |
+| 32 | N | opaque payload |
+| 32+N | 4 | CRC32 |
 
-Header:
+`storedLength = 32 + N`; total indexed record length is `36 + N`. CRC32 uses
+the standard polynomial `0xedb88320` and covers the bytes from `id` through the
+last payload byte (it excludes `storedLength` and the CRC field itself).
 
-- magic value: `GLOG`
-- format version: `1`
+IDs are positive and strictly increasing. A parser must reject negative sizes,
+checked-arithmetic overflow, records beyond EOF, mismatched payload/stored
+lengths, CRC mismatch, and trailing bytes that are not a complete valid record.
 
-Each record contains:
+## GIDX
 
-- record length
-- id
-- timestampMillis
-- type
-- flags
-- payload length
-- payload bytes
-- CRC32
+Magic is `GIDX`. Each fixed-size 36-byte entry is:
 
-The CRC32 covers the stored record body after the record length field and before
-the checksum field.
+| Relative offset | Size | Field |
+|---:|---:|---|
+| 0 | 8 | `id` |
+| 8 | 8 | `timestampMillis` |
+| 16 | 4 | `type` |
+| 20 | 4 | `flags` |
+| 24 | 8 | GLOG record offset |
+| 32 | 4 | total record length (`36 + payloadLength`) |
 
-## `.gidx`
+Index IDs must be strictly increasing; offsets must start at or after byte 8,
+not overlap, and remain within GLOG. Every entry must match the record header at
+its offset. Extra or incomplete index bytes are corruption.
 
-The `.gidx` file is the index file. It stores one metadata entry per record so
-the JVM backend can perform indexed reads and range reads without scanning the
-whole `.glog` file.
+## Recovery contract
 
-Header:
+A complete GLOG record not yet indexed is recoverable. A partial or CRC-invalid
+tail is never silently accepted. Index rebuild writes, forces, and validates a
+temporary sibling before atomic replacement where the filesystem supports it.
 
-- magic value: `GIDX`
-- format version: `1`
-
-Each index entry contains:
-
-- id
-- timestampMillis
-- type
-- flags
-- offset
-- length
-
-## Payload Envelope
-
-`v0.1.4-dev` adds an optional payload-level envelope with magic value `GLP1`.
-This envelope is not part of the outer `.glog` or `.gidx` record format. It is
-just bytes stored inside the record payload when a caller chooses to use it.
-
-Raw payloads that do not start with `GLP1` remain valid. See
-[`PAYLOAD_ENVELOPE.md`](PAYLOAD_ENVELOPE.md) for the envelope byte layout.
+Optional `GLP1` payload envelopes are payload bytes, not part of outer format
+v1. Unknown types, flags, and raw payload content are preserved.

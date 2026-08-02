@@ -1,0 +1,3 @@
+bba4734c1e17665a1cbde28d5f9bbe9bcaec278e8ecc7f2fedef5fc8f3e50aa7  store.glog
+cffe8f96f60b82bd2bcd562d367c1756968f4b480ac8d4046e0498a5bf02fd2a  store.gidx
+dac327bca64c6d2d70898a3193bbbe1da9c6fc16e52f1e15e60e1db53652601a  expected.json

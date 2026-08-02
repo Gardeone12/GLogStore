@@ -1,0 +1,10 @@
+[package]
+name = "gardelogstore-rust-core"
+version = "0.1.0"
+edition = "2021"
+description = "Experimental native core for GardeLogStore"
+license = "MIT"
+
+[lib]
+name = "gardelogstore_rust_core"
+path = "src/lib.rs"

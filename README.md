@@ -1,226 +1,244 @@
 # GardeLogStore
 
-GardeLogStore is a Kotlin/JVM append-only binary log storage library with
-indexed reads, recovery, repair, JSONL/TXT export, and small foundation layers
-for import, payload transforms, JDBC helpers, viewing, and schema codecs.
+GardeLogStore is a Java 21/Kotlin append-only log library. The JVM backend is
+the reference implementation of binary format v1; the repository also contains
+Java, import/export, payload, JDBC, viewer, CLI, and Minecraft-focused modules,
+plus experimental read-only C, C++, Rust, and .NET parsers.
 
-Status: early development. The API and binary format may still change before a
-stable release, and compatibility is not guaranteed before 1.0.0.
+Current development version: `0.2.0-dev`. The project is pre-1.0: source APIs
+can still evolve, while existing format-v1 fixtures remain compatibility tests.
 
-Current version: `0.1.5-dev`.
+## Component status
 
-## Features
+| Status | Components |
+|---|---|
+| Beta/reference | `garde-log-api`, `garde-log-format`, `garde-log-jvm` |
+| Beta | Java facade, JSONL import/export, TXT export, viewer, CLI, Minecraft schema codec |
+| Experimental | payload compression/encryption helpers, JDBC transfer, C, C++, Rust, .NET |
+| Planned | Android storage adapter, browser/WebAssembly viewer |
 
-- `.glog` append-only binary data file
-- `.gidx` index file
-- append and read APIs
-- range reads
-- metadata reads without loading payload bytes
-- verification
-- repair and index rebuild
-- partial last record repair
-- text helper APIs
-- JSON Lines export and basic JSONL import
-- TXT export
-- optional payload envelope helper
-- opt-in payload compression helper with no-op and gzip codecs
-- experimental AES-GCM payload cipher interface and JDK implementation
-- JDBC SQL helper without bundled database drivers
-- UI-independent log viewer service and a minimal CLI tool
-- improved Minecraft schema-only payload codec with constants, helpers, record conversion, and no Minecraft dependency
-- automated tests
+“Experimental” is deliberate: native and .NET readers pass shared fixtures,
+but have less production history and no write path. Android and Web are not
+runtime artifacts and are not presented as implemented backends.
 
-## Foundation Status
+## Modules
 
-- Import is a basic JSONL importer for files produced by
-  `GardeLogExporter.exportJsonLines`.
-- Compression is an opt-in payload helper. `GardeLogStore.append` does not
-  compress automatically.
-- Encryption is experimental, not audited, and key management is the caller's
-  responsibility. It is not enabled automatically.
-- SQL support is a JDBC helper only. No SQLite, H2, Postgres, or other runtime
-  driver is bundled.
-- UI/log viewer support is minimal. The reusable piece is a UI-independent
-  paging/filtering service plus a small CLI tool.
-- Minecraft-specific serialization is improved but remains schema-only. It has no
-  Minecraft, Fabric, Paper, Bukkit, Adventure, or Sponge dependency; live `Text`
-  handling must stay in the mod/plugin that uses this library.
-- Android and JS backends are planned, not implemented.
+- `garde-log-api` — public records, options, exceptions, and store API.
+- `garde-log-format` — format-v1 encoding and validation.
+- `garde-log-jvm` — file channels, locking, durability, verification, recovery.
+- `garde-log-java-api` — Java-oriented builder and facade.
+- `garde-log-payload` — bounded envelopes, gzip, and experimental AES-GCM.
+- `garde-log-export` / `garde-log-import` — atomic export and bounded import.
+- `garde-log-sql` — transactional JDBC transfer without a bundled driver.
+- `garde-log-viewer` — UI-independent paging/filtering.
+- `garde-log-minecraft` — schema 1/2 payloads without a Minecraft dependency.
+- `garde-log-cli` — standalone command-line application.
+- `garde-log-benchmark` — JMH only; excluded from normal build execution.
 
-## Still Planned
+### Source ownership
 
-- full import workflows
-- automatic compression policies
-- production-grade encryption guidance
-- richer SQL integrations
-- graphical UI
-- log viewer applications
-- Minecraft adapter modules outside the core library for live component conversion
-- Android backend
-- JS backend
+`modules/**` is the only canonical, maintained JVM source tree. The root-level
+`src/**` tree is a restored archive kept for recovery traceability; it is not
+compiled, packaged, linted, or used by tests. New code and fixes belong in the
+matching module. The `verifySourceTopology` gate keeps the archive isolated and
+checks that non-exempt archived sources have canonical module successors.
 
-## Quick Usage
+## Backend discovery and capabilities
+
+The public `GardeLogStore.open` facade discovers its filesystem implementation
+through the `GardeLogStoreProvider` SPI. The parallel backend registry is a
+separate SPI: installed bridge modules publish `GardeLogBackendProvider` with
+`ServiceLoader`, a descriptor, and an explicit capability set. The capability
+vocabulary is `READ`, `APPEND`, `VERIFY`, and `REPAIR`; availability and
+capabilities are checked before a provider is opened. Read-only options require
+`READ` plus `VERIFY`; writable options require all four capabilities.
+
+`GardeLogBackendSelector.open` is fail-closed: `fallbackToJvm` defaults to
+`false`. Callers must opt in explicitly or use `select`, whose result makes the
+decision auditable. `GardeLogBackendSelection` exposes `requestedMode`,
+`selectedMode` (the concrete result of resolving `AUTO` before fallback),
+`resolvedMode` (the backend actually opened), `requiredCapabilities`,
+`usedFallback`, and `fallbackReason`.
+
+Fallback is safe only for known backend unavailability, including a provider
+throwing `GardeLogBackendUnavailableException`. I/O, corruption, lock,
+permission, provider-configuration, and other operational failures propagate
+unchanged and never trigger fallback. Multiple providers for one concrete mode
+throw `GardeLogBackendProviderConflictException`, even when fallback was
+enabled. Individual providers never fall back on their own.
+
+Minecraft is a schema and dependency-free adapter over an already opened JVM
+store, not a runtime backend. Likewise, the standalone C, C++, Rust, and .NET
+readers do not become JVM backends unless a real provider bridge is installed.
+The Rust reader supports concurrent callers, but its shared seek cursor is
+protected by a mutex, so file-position operations are serialized rather than
+performed as parallel positional reads.
+
+## Kotlin quick start
 
 ```kotlin
-import ru.garde.logstore.GardeLogStore
-import ru.garde.logstore.LogRecordTypes
-import ru.garde.logstore.export.GardeLogExporter
-import ru.garde.logstore.export.LogExportOptions
-import ru.garde.logstore.export.LogExportRange
-import ru.garde.logstore.importer.GardeLogImporter
-import java.nio.file.Path
-
-fun main() {
-    GardeLogStore.open(Path.of("logs"), name = "history").use { store ->
-        store.appendText(
-            type = LogRecordTypes.INFO,
-            text = "server started",
-        )
-
-        val latest = store.readLast(limit = 1)
-        println(latest.firstOrNull()?.payloadAsString())
-
-        val result = GardeLogExporter.exportJsonLines(
-            store = store,
-            target = Path.of("exports/history.jsonl"),
-            range = LogExportRange.All,
-            options = LogExportOptions(overwrite = true),
-        )
-
-        println("Exported ${result.recordsExported} records")
-    }
-
-    GardeLogStore.open(Path.of("logs-imported"), name = "history").use { store ->
-        val result = GardeLogImporter.importJsonLines(
-            store = store,
-            source = Path.of("exports/history.jsonl"),
-        )
-        println("Imported ${result.recordsImported} records")
-    }
+dependencies {
+    implementation("ru.garde:garde-log-jvm:0.2.0-dev")
 }
 ```
 
-## Storage Format
+```kotlin
+import java.nio.file.Path
+import ru.garde.logstore.GardeLogStore
+import ru.garde.logstore.core.DurabilityMode
+import ru.garde.logstore.core.LogStoreOptions
 
-Each store uses two files with the same base name:
+GardeLogStore.open(
+    Path.of("logs"),
+    "server",
+    LogStoreOptions(durabilityMode = DurabilityMode.DATA_AND_INDEX),
+).use { store ->
+    val id = store.appendText(type = 1, text = "server started")
+    println(store.readById(id)?.payloadAsString())
+}
+```
 
-- `.glog` stores the binary records.
-- `.gidx` stores index metadata for fast lookups and range reads.
+## Java quick start
 
-Records contain an id, timestamp, type, flags, payload bytes, and CRC32. The
-index stores ids, timestamps, types, flags, offsets, and record lengths. The
-optional payload envelope is stored inside the record payload bytes and does not
-change the outer `.glog` or `.gidx` format. See [`docs/FORMAT.md`](docs/FORMAT.md)
-and [`docs/PAYLOAD_ENVELOPE.md`](docs/PAYLOAD_ENVELOPE.md).
+```java
+import java.nio.file.Path;
+import ru.garde.logstore.core.DurabilityMode;
+import ru.garde.logstore.javaapi.JavaGardeLogStore;
 
-## Public API
+try (var store = JavaGardeLogStore.builder(Path.of("logs"), "server")
+        .durability(DurabilityMode.DATA_AND_INDEX)
+        .open()) {
+    long id = store.appendText("server started");
+    store.findById(id).ifPresent(record ->
+        System.out.println(record.payloadAsString()));
+}
+```
 
-The main API is `GardeLogStore`:
+Use `ru.garde:garde-log-java-api:0.2.0-dev` for the Java facade. Artifacts can
+be tested locally with `./gradlew publishToMavenLocal`; no signing credentials
+or publication secrets are stored in this repository.
 
-- `append(type, payload, timestampMillis, flags)`
-- `append(record)`
-- `appendText(type, text, timestampMillis, flags, charset)`
-- `readLast(limit)`
-- `readAll(limit)`
-- `readById(id)`
-- `readRange(startId, limit)`
-- `readAfter(id, limit)`
-- `readBefore(id, limit)`
-- `metadataLast(limit)`
-- `metadataRange(startId, limit)`
-- `metadataAfter(id, limit)`
-- `metadataBefore(id, limit)`
-- `rebuildIndex()` / `repairIndex()`
-- `repairPartialLastRecord(truncate = false)`
-- `verify()`
-- `flush()`
-- `close()`
+## Durability, locking, and threading
 
-Additional packages:
+One writable opener is allowed per store through `<name>.lock` and `FileLock`.
+Any number of read-only openers may coexist with it. Read-only mode never
+creates or repairs files. Inside one JVM store instance, reads share a read lock;
+append, repair, and close are exclusive.
 
-- `ru.garde.logstore.export` for JSONL/TXT export
-- `ru.garde.logstore.importer` for JSONL import
-- `ru.garde.logstore.payload` for payload envelopes
-- `ru.garde.logstore.payload.compression` for opt-in compression helpers
-- `ru.garde.logstore.payload.encryption` for experimental payload ciphers
-- `ru.garde.logstore.sql` for JDBC export/import helpers
-- `ru.garde.logstore.viewer` for UI-independent paging/filtering
-- `ru.garde.logstore.tools` for the minimal CLI entry point
-- `ru.garde.logstore.minecraft` for schema-only Minecraft payload bytes, record type constants, helpers, and view text
+- `NONE`: no per-append `force` call.
+- `DATA_ONLY`: force the `.glog` record before publishing its index entry.
+- `DATA_AND_INDEX`: force both data and index.
 
-## Minecraft Schema
+The legacy `flushOnAppend=true` remains compatible and selects full forcing.
+Append remembers both original file sizes and attempts to roll both files back
+on failure. A valid data record missing from the index is recovered on open;
+an incomplete or corrupt tail is reported and requires explicit tail repair.
+Every accepted index must describe contiguous records starting immediately
+after the GLOG header: gaps, overlaps, and an end offset inconsistent with the
+data file are corruption, not sparse-index semantics.
 
-The `ru.garde.logstore.minecraft` package stores and encodes Minecraft-oriented
-payload schemas only. It does not depend on Minecraft, Fabric, Paper, Bukkit,
-Adventure, or Sponge APIs, and it does not handle live `Text` objects. A mod or
-plugin should convert game components to plain text and JSON strings externally,
-then pass those values into `MinecraftLogPayloads` or `MinecraftLogPayloadCodec`.
+## Recovery and corruption
 
-Useful entry points:
+`verify()` is read-only. Index repair writes a complete sibling temporary file,
+forces and validates it, then uses atomic replacement where supported. To
+truncate an incomplete final record, call
+`repairPartialLastRecord(truncate = true)` or run `repair-tail ... --yes`.
+Keep a backup before modifying a damaged store; CRC32 detects accidental damage
+but is not authentication.
 
-- `MinecraftLogPayload` schema 2 model, with schema 1 decode compatibility
-- `MinecraftLogRecordTypes`, `MinecraftLogKinds`, and `MinecraftLogDirections`
-- `MinecraftLogPayloads` factory helpers
-- `MinecraftLogRecords.payloadBytes`, `appendTo`, `toRecord`, and `fromRecord`
-- `MinecraftLogPayloadView.displayLine` and `searchableText`
-
-See [`docs/MINECRAFT_SCHEMA.md`](docs/MINECRAFT_SCHEMA.md).
-
-## CLI Tool
-
-The minimal CLI entry point is `ru.garde.logstore.tools.GardeLogStoreCli`.
-It supports:
+## CLI
 
 ```text
-view <directory> <name> --last 100
-export-jsonl <directory> <name> <target>
-export-txt <directory> <name> <target>
+info <directory> <name>
+view|tail <directory> <name> [--last <count>]
+export-jsonl|export-txt <directory> <name> <target>
+import-jsonl <directory> <name> <source>
 verify <directory> <name>
+repair-index|repair-tail <directory> <name> --yes
+dump-meta <directory> <name> [--last <count>]
+generate-vectors <directory> --yes
 ```
 
-## Recovery
+Run it with `./gradlew :garde-log-cli:run --args="verify logs server"`.
+Exit codes are 0 for success, 1 for an operational error, 2 for usage errors,
+and 3 for a completed verification that found corruption.
 
-GardeLogStore validates magic bytes, format version, record length, payload
-length, and CRC32 checksums. The JVM backend can rebuild `.gidx` from `.glog`,
-verify data and index consistency, and optionally truncate an incomplete
-trailing record through `repairPartialLastRecord(truncate = true)`.
+## Minecraft integration
 
-`verify()` only inspects files and reports issues. It does not rewrite or
-truncate files.
+The Minecraft module has no Fabric, Forge, NeoForge, Paper, Bukkit, NMS, or
+Minecraft dependency and is not a separately selectable storage backend.
+Convert platform components in the mod/plugin boundary, open the normal JVM
+store, then encode a schema payload:
 
-## Security Note
+```kotlin
+val payload = MinecraftLogPayloads.incomingChat(
+    timestampMillis = System.currentTimeMillis(),
+    plainText = "[Player] hello",
+    senderUuid = playerUuid.toString(),
+)
+MinecraftLogRecords.appendTo(store, payload)
+```
 
-GardeLogStore is not a security layer. Raw payload bytes are stored as provided.
-Base64 in JSONL export is only a text encoding of raw bytes. The AES-GCM helper
-is experimental and not audited; callers must manage keys and operational policy
-outside this library. See [`docs/SECURITY_NOTES.md`](docs/SECURITY_NOTES.md).
+Schema 1 and 2 decode remain supported; unknown JSON fields are ignored for
+forward compatibility. See [Minecraft schema](docs/MINECRAFT_SCHEMA.md).
 
-## Build
+## Limits and compatibility
 
-On Windows:
+- Format fields are signed big-endian integers; record IDs must be positive and
+  strictly increasing.
+- The format parser rejects payload declarations above 256 MiB. JVM writes use
+  the lower configurable `maxPayloadBytes` limit (1 MiB by default).
+- List-returning JVM APIs default to at most 100,000 records; sequence APIs are
+  available for lazy traversal.
+- Store names must be a single safe filename component.
+- Payload bytes, unknown record types, and unknown flag bits remain opaque.
+
+The normative layout is [format-v1](spec/format-v1.md), with operational notes
+in [FORMAT.md](docs/FORMAT.md).
+
+## Build and verification
+
+Java 21 is required. The release/CI-equivalent Windows command is:
 
 ```powershell
-.\gradlew.bat build
+.\scripts\check-all.ps1 -Strict
 ```
 
-On Linux/macOS:
+Unix:
 
 ```sh
-./gradlew build
+./scripts/check-all.sh --strict
 ```
 
-The project uses Java 21 and the Gradle wrapper.
+Strict mode treats missing Cargo, CMake, or .NET as a failure. Without
+`-Strict`/`--strict`, unavailable optional toolchains are reported and skipped.
+Both scripts run the Gradle `verifyIntegration` gate, native format/lint/tests,
+and .NET build/tests. Temporary native builds use unique directories and are
+removed afterwards.
+
+`test-vectors/manifest.tsv` is the canonical inventory of real format-v1
+fixtures and their expected validity/error. JVM, C, C++, Rust, and .NET tests
+consume it and reject missing or unregistered fixture directories. The Gradle
+vector gate also regenerates the complete registered tree outside the committed
+directory and compares every generated file byte-for-byte with the committed
+fixtures.
+
+Useful focused commands:
+
+```text
+./gradlew verifyIntegration
+./gradlew publishToMavenLocal
+./gradlew verifyTestVectors
+./gradlew :garde-log-benchmark:jmh
+```
 
 ## Documentation
 
-- [`docs/FORMAT.md`](docs/FORMAT.md)
-- [`docs/MINECRAFT_SCHEMA.md`](docs/MINECRAFT_SCHEMA.md)
-- [`docs/PAYLOAD_ENVELOPE.md`](docs/PAYLOAD_ENVELOPE.md)
-- [`docs/PLATFORM_BACKENDS.md`](docs/PLATFORM_BACKENDS.md)
-- [`docs/ROADMAP.md`](docs/ROADMAP.md)
-- [`docs/SECURITY_NOTES.md`](docs/SECURITY_NOTES.md)
-- [`docs/RELEASE_CHECKLIST.md`](docs/RELEASE_CHECKLIST.md)
+- [Architecture](docs/ARCHITECTURE.md)
+- [Backends](docs/BACKENDS.md)
+- [Format](docs/FORMAT.md)
+- [Security notes](docs/SECURITY_NOTES.md)
+- [Release checklist](docs/RELEASE_CHECKLIST.md)
+- [Roadmap](docs/ROADMAP.md)
 
-## License
-
-MIT License. See [`LICENSE`](LICENSE).
+MIT licensed; see [LICENSE](LICENSE).

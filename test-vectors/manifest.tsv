@@ -1,0 +1,35 @@
+# GardeLogStore shared format-v1 fixture manifest.
+# Columns are TAB-separated: directory, valid, expectedError.
+# directory must match [a-z0-9][a-z0-9-]* and is relative to this directory.
+# valid is exactly true or false.
+# expectedError is - for valid fixtures; invalid fixtures use [A-Z][A-Z0-9_]*.
+# Directories without expected.json are planning placeholders, not fixtures.
+basic	true	-
+corrupted	false	INVALID_MAGIC
+duplicate-id	false	DUPLICATE_ID
+empty	true	-
+index-length-mismatch	false	INDEX_CORRUPT
+index-longer-than-log	false	INDEX_OUT_OF_SYNC
+index-offset-outside-log	false	INDEX_CORRUPT
+index-overlap	false	INDEX_CORRUPT
+indexed	true	-
+invalid-crc	false	CRC_MISMATCH
+invalid-index	false	INDEX_CORRUPT
+invalid-length	false	INVALID_LENGTH
+log-longer-than-index	false	INDEX_OUT_OF_SYNC
+max-values	true	-
+minecraft	true	-
+non-monotonic-id	false	NON_MONOTONIC_ID
+orphan-valid-record	false	INDEX_OUT_OF_SYNC
+partial-crc	false	PARTIAL_LAST_RECORD
+partial-header	false	INVALID_MAGIC
+partial-length	false	PARTIAL_LAST_RECORD
+partial-payload	false	PARTIAL_LAST_RECORD
+partial-tail	false	PARTIAL_LAST_RECORD
+sparse-ids	true	-
+trailing-gidx-bytes	false	INDEX_CORRUPT
+trailing-glog-bytes	false	PARTIAL_LAST_RECORD
+unicode	true	-
+unknown-type-flags	true	-
+unsupported-version	false	UNSUPPORTED_VERSION
+zero-id	false	INVALID_ID

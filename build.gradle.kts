@@ -74,8 +74,10 @@ abstract class VerifySourceTopologyTask : DefaultTask() {
     }
 }
 
-group = "ru.garde"
-version = "0.2.0-dev"
+group = providers.gradleProperty("publishGroup").getOrElse("io.github.gardeone12")
+version = providers.gradleProperty("releaseVersion")
+    .orElse(providers.fileContents(layout.projectDirectory.file("VERSION")).asText.map { it.trim() })
+    .get()
 
 apiValidation {
     ignoredProjects.addAll(listOf("garde-log-cli", "garde-log-benchmark"))

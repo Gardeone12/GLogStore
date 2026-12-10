@@ -38,6 +38,10 @@
 - Kept restored Android placeholder sources archival-only; Android and Web remain
   documented roadmap work rather than runtime artifacts.
 
+### Distribution
+
+- Gradle and the Rust crate share the development version in the root `VERSION` file.
+
 ## 0.1.x
 
 Initial append-only JVM storage, repair, export/import, payload helpers, JDBC

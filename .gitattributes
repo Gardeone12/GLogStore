@@ -7,3 +7,7 @@
 *.yaml text eol=lf
 *.sh text eol=lf
 *.bat text eol=crlf
+test-vectors/**/expected.json text eol=lf
+test-vectors/**/sha256sums.txt text eol=lf
+test-vectors/**/*.glog -text
+test-vectors/**/*.gidx -text

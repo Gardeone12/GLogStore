@@ -1,7 +1,9 @@
 package ru.garde.logstore.backend
 
 import org.junit.jupiter.api.io.TempDir
+import ru.garde.logstore.GardeLogStore
 import ru.garde.logstore.core.LogStoreOptions
+import ru.garde.logstore.jvm.backend.GardeLogBackendSelector
 import java.net.URLClassLoader
 import java.nio.file.Files
 import java.nio.file.NoSuchFileException
@@ -17,6 +19,20 @@ import kotlin.test.assertTrue
 class GardeLogBackendSelectorTest {
     @TempDir
     lateinit var tempDir: Path
+
+    @Test
+    fun providersAreVisibleWithAnIsolatedContextClassLoader() {
+        val thread = Thread.currentThread()
+        val previous = thread.contextClassLoader
+        try {
+            thread.contextClassLoader = ClassLoader.getPlatformClassLoader()
+            GardeLogStore.open(tempDir).use { assertTrue(it.verify().isValid) }
+            GardeLogBackendSelector.open(tempDir).use { assertTrue(it.verify().ok) }
+            assertTrue(GardeLogBackendSelector.backendDescriptors().any { it.info.id == "test-rust-bridge" })
+        } finally {
+            thread.contextClassLoader = previous
+        }
+    }
 
     @Test
     fun autoUsesJvmBackend() {

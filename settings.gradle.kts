@@ -5,6 +5,10 @@ pluginManagement {
     }
 }
 
+plugins {
+    id("org.gradle.toolchains.foojay-resolver-convention") version "0.10.0"
+}
+
 dependencyResolutionManagement {
     repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
     repositories {
@@ -27,6 +31,8 @@ include(
     ":garde-log-minecraft",
     ":garde-log-cli",
     ":garde-log-benchmark",
+    ":garde-log-bom",
+    ":garde-log-catalog",
 )
 
 project(":garde-log-api").projectDir = file("modules/garde-log-api")
@@ -41,3 +47,5 @@ project(":garde-log-viewer").projectDir = file("modules/garde-log-viewer")
 project(":garde-log-minecraft").projectDir = file("modules/garde-log-minecraft")
 project(":garde-log-cli").projectDir = file("modules/garde-log-cli")
 project(":garde-log-benchmark").projectDir = file("modules/garde-log-benchmark")
+project(":garde-log-bom").projectDir = file("modules/garde-log-bom")
+project(":garde-log-catalog").projectDir = file("modules/garde-log-catalog")

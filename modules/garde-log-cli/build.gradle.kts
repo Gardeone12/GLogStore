@@ -10,9 +10,14 @@ dependencies {
 }
 
 application {
+    applicationName = "glogstore"
     mainClass.set("ru.garde.logstore.tools.GardeLogStoreCli")
 }
 
-tasks.named("publishToMavenLocal") {
-    enabled = false
+distributions {
+    main { distributionBaseName.set("glogstore-cli") }
+}
+
+tasks.jar {
+    manifest.attributes("Main-Class" to application.mainClass.get())
 }

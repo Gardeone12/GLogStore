@@ -23,7 +23,7 @@ intended profile, but it cannot be opened until an actual provider is installed.
 Capabilities are enforced, not informational: read-only `LogStoreOptions`
 require `READ` and `VERIFY`, while writable options require all four.
 
-Call `GardeLogBackendSelector.select` when choosing anything other than the
+Import `ru.garde.logstore.jvm.backend.GardeLogBackendSelector` and call `select` when choosing anything other than the
 ordinary JVM default. The returned `GardeLogBackendSelection` records
 `requestedMode`, `selectedMode` after resolving `AUTO`, the actually opened
 `resolvedMode`, `requiredCapabilities`, `usedFallback`, and `fallbackReason`.

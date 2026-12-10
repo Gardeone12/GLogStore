@@ -285,12 +285,18 @@ abstract class GardeLogStore : AutoCloseable {
             name: String = "history",
             options: LogStoreOptions = LogStoreOptions(),
         ): GardeLogStore {
-            val providers = ServiceLoader.load(GardeLogStoreProvider::class.java).toList()
+            val service = GardeLogStoreProvider::class.java
+            val providers =
+                listOfNotNull(service.classLoader, Thread.currentThread().contextClassLoader)
+                    .distinct()
+                    .flatMap { ServiceLoader.load(service, it).stream().toList() }
+                    .distinctBy { it.type().name }
+                    .map { it.get() }
             val provider =
                 when (providers.size) {
                     0 -> throw IllegalStateException(
                         "No GardeLogStore file provider is installed. " +
-                            "Add the ru.garde:garde-log-jvm module to the runtime classpath.",
+                            "Add the io.github.gardeone12:garde-log-jvm module to the runtime classpath.",
                     )
                     1 -> providers.single()
                     else -> throw IllegalStateException(

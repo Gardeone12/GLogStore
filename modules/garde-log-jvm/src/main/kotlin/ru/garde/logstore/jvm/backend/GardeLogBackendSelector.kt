@@ -1,5 +1,16 @@
-package ru.garde.logstore.backend
+package ru.garde.logstore.jvm.backend
 
+import ru.garde.logstore.backend.GardeLogBackend
+import ru.garde.logstore.backend.GardeLogBackendCapability
+import ru.garde.logstore.backend.GardeLogBackendDescriptor
+import ru.garde.logstore.backend.GardeLogBackendException
+import ru.garde.logstore.backend.GardeLogBackendInfo
+import ru.garde.logstore.backend.GardeLogBackendMode
+import ru.garde.logstore.backend.GardeLogBackendProvider
+import ru.garde.logstore.backend.GardeLogBackendProviderConflictException
+import ru.garde.logstore.backend.GardeLogBackendSelection
+import ru.garde.logstore.backend.GardeLogBackendStatus
+import ru.garde.logstore.backend.GardeLogBackendUnavailableException
 import ru.garde.logstore.core.LogStoreOptions
 import ru.garde.logstore.jvm.JvmGardeLogBackendProvider
 import ru.garde.logstore.nativebridge.CNativeBackend
@@ -158,12 +169,13 @@ object GardeLogBackendSelector {
 
     private fun loadProviders(): List<GardeLogBackendProvider> {
         val builtIn = JvmGardeLogBackendProvider()
-        val classLoader = Thread.currentThread().contextClassLoader ?: GardeLogBackendSelector::class.java.classLoader
+        val service = GardeLogBackendProvider::class.java
         val discovered =
-            ServiceLoader.load(GardeLogBackendProvider::class.java, classLoader)
-                .stream()
-                .toList()
-                .map { provider -> provider.get() }
+            listOfNotNull(service.classLoader, Thread.currentThread().contextClassLoader)
+                .distinct()
+                .flatMap { ServiceLoader.load(service, it).stream().toList() }
+                .distinctBy { it.type().name }
+                .map { it.get() }
         val registered =
             (listOf(builtIn) + discovered)
                 .distinctBy { provider -> provider::class.java.name }

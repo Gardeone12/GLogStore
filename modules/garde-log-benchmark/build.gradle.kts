@@ -23,7 +23,3 @@ tasks.register<JavaExec>("smokeJmh") {
     mainClass.set("org.openjdk.jmh.Main")
     args(".*smokeVerify.*", "-wi", "0", "-i", "1", "-f", "1", "-r", "200ms")
 }
-
-tasks.named("publishToMavenLocal") {
-    enabled = false
-}

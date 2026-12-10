@@ -4,8 +4,8 @@ import ru.garde.logstore.LogRecordTypes
 import ru.garde.logstore.backend.BackendAppendRecord
 import ru.garde.logstore.backend.GardeLogBackend
 import ru.garde.logstore.backend.GardeLogBackendMode
-import ru.garde.logstore.backend.GardeLogBackendSelector
 import ru.garde.logstore.core.LogStoreOptions
+import ru.garde.logstore.jvm.backend.GardeLogBackendSelector
 import java.nio.charset.Charset
 import java.nio.charset.StandardCharsets
 import java.nio.file.Path

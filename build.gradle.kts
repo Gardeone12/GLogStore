@@ -1,4 +1,8 @@
-import org.gradle.api.publish.maven.MavenPublication
+import com.vanniktech.maven.publish.JavaPlatform
+import com.vanniktech.maven.publish.JavadocJar
+import com.vanniktech.maven.publish.KotlinJvm
+import com.vanniktech.maven.publish.MavenPublishBaseExtension
+import com.vanniktech.maven.publish.VersionCatalog as CatalogPublication
 import org.gradle.api.DefaultTask
 import org.gradle.api.file.ConfigurableFileCollection
 import org.gradle.api.provider.Property
@@ -13,6 +17,7 @@ import java.security.MessageDigest
 
 plugins {
     base
+    id("com.vanniktech.maven.publish") version "0.35.0" apply false
     kotlin("jvm") version "2.0.21" apply false
     id("io.gitlab.arturbosch.detekt") version "1.23.8"
     id("org.jlleitschuh.gradle.ktlint") version "12.1.2" apply false
@@ -79,15 +84,38 @@ version = providers.gradleProperty("releaseVersion")
     .orElse(providers.fileContents(layout.projectDirectory.file("VERSION")).asText.map { it.trim() })
     .get()
 
+val libraryDescriptions = mapOf(
+    "garde-log-api" to "Public API, records, options, and SPI for the GardeLogStore append-only binary log.",
+    "garde-log-format" to "Binary format v1 encoder and validator for GardeLogStore.",
+    "garde-log-jvm" to "Reference JVM file-backed storage backend for GardeLogStore (locking, durability, recovery).",
+    "garde-log-java-api" to "Java-friendly builder and facade for GardeLogStore.",
+    "garde-log-payload" to "Bounded payload envelopes, gzip, and experimental AES-GCM helpers for GardeLogStore.",
+    "garde-log-export" to "Atomic JSONL and TXT export for GardeLogStore.",
+    "garde-log-import" to "Bounded JSONL import for GardeLogStore.",
+    "garde-log-sql" to "Transactional JDBC transfer for GardeLogStore (no bundled JDBC driver).",
+    "garde-log-viewer" to "UI-independent paging and filtering for GardeLogStore.",
+    "garde-log-minecraft" to "Dependency-free Minecraft log schema and adapter for GardeLogStore.",
+)
+val publishedLibraries = libraryDescriptions.keys
+val bomMembers = publishedLibraries + "garde-log-cli"
+val kotlinModules = bomMembers + "garde-log-benchmark"
+val moduleDescriptions = libraryDescriptions + mapOf(
+    "garde-log-cli" to "Standalone command-line tool (glogstore) for GardeLogStore.",
+    "garde-log-bom" to "Bill of materials aligning all GardeLogStore module versions.",
+    "garde-log-catalog" to "Gradle version catalog for GardeLogStore modules.",
+)
+val publishedModules = moduleDescriptions.keys
+extra["bomMembers"] = bomMembers
+
 apiValidation {
-    ignoredProjects.addAll(listOf("garde-log-cli", "garde-log-benchmark"))
+    ignoredProjects.addAll(listOf("garde-log-cli", "garde-log-benchmark", "garde-log-bom", "garde-log-catalog"))
 }
 
 detekt {
     source.setFrom(
         fileTree("modules") {
             include("*/src/main/kotlin/**/*.kt")
-            exclude("*/build/**")
+            exclude("*/build/**", "garde-log-cli/**", "garde-log-benchmark/**")
         },
     )
     buildUponDefaultConfig = true
@@ -112,23 +140,25 @@ windowsUnicodeBuildRoot?.let { safeRoot ->
 }
 
 subprojects {
+    apply(plugin = "base")
     group = rootProject.group
     version = rootProject.version
 
     windowsUnicodeBuildRoot?.let { safeRoot ->
         layout.buildDirectory.set(safeRoot.resolve(project.name))
     }
+}
 
+configure(subprojects.filter { it.name in kotlinModules }) {
     apply(plugin = "org.jetbrains.kotlin.jvm")
     apply(plugin = "java-library")
-    apply(plugin = "maven-publish")
     apply(plugin = "jacoco")
     apply(plugin = "org.jlleitschuh.gradle.ktlint")
 
     extensions.configure<KotlinJvmProjectExtension> {
-        jvmToolchain(21)
+        jvmToolchain(17)
         compilerOptions {
-            jvmTarget.set(JvmTarget.JVM_21)
+            jvmTarget.set(JvmTarget.JVM_17)
             allWarningsAsErrors.set(true)
             freeCompilerArgs.add("-Xjsr305=strict")
         }
@@ -136,10 +166,8 @@ subprojects {
 
     extensions.configure<JavaPluginExtension> {
         toolchain {
-            languageVersion.set(JavaLanguageVersion.of(21))
+            languageVersion.set(JavaLanguageVersion.of(17))
         }
-        withSourcesJar()
-        withJavadocJar()
     }
 
     dependencies {
@@ -156,7 +184,12 @@ subprojects {
         options.encoding = "UTF-8"
     }
 
+    val testVersion = providers.gradleProperty("testJavaVersion").map { JavaLanguageVersion.of(it.toInt()) }
+    val toolchains = extensions.getByType<JavaToolchainService>()
     tasks.withType<Test>().configureEach {
+        if (testVersion.isPresent) {
+            javaLauncher.set(toolchains.launcherFor { languageVersion.set(testVersion) })
+        }
         useJUnitPlatform()
         workingDir = rootProject.projectDir
         reports.junitXml.required.set(true)
@@ -176,34 +209,61 @@ subprojects {
         dependsOn("ktlintCheck", "jacocoTestReport")
     }
 
-    configure<PublishingExtension> {
-        publications {
-            create<MavenPublication>("mavenJava") {
-                from(components["java"])
-                artifactId = project.name
-                pom {
-                    name.set(project.name)
-                    description.set("A module of the GardeLogStore append-only log storage library.")
-                    url.set("https://github.com/Gardeone12/GardeLogStore")
-                    licenses {
-                        license {
-                            name.set("MIT License")
-                            url.set("https://opensource.org/licenses/MIT")
-                            distribution.set("repo")
-                        }
-                    }
-                    developers {
-                        developer {
-                            id.set("garde")
-                            name.set("GardeLogStore contributors")
-                        }
-                    }
-                    scm {
-                        connection.set("scm:git:https://github.com/Gardeone12/GardeLogStore.git")
-                        developerConnection.set("scm:git:ssh://git@github.com/Gardeone12/GardeLogStore.git")
-                        url.set("https://github.com/Gardeone12/GardeLogStore")
-                    }
+    if (name in publishedLibraries) {
+        val suffix = when (name) {
+            "garde-log-import" -> "importer"
+            "garde-log-java-api" -> "javaapi"
+            else -> name.removePrefix("garde-log-")
+        }
+        tasks.named<Jar>("jar") {
+            manifest.attributes("Automatic-Module-Name" to "ru.garde.logstore.$suffix")
+        }
+    }
+}
+
+configure(subprojects.filter { it.name in publishedModules }) {
+    val moduleName = name
+    val repoUrl = "https://github.com/Gardeone12/GLogStore"
+    when (moduleName) {
+        "garde-log-bom" -> apply(plugin = "java-platform")
+        "garde-log-catalog" -> apply(plugin = "version-catalog")
+    }
+    apply(plugin = "com.vanniktech.maven.publish")
+    extensions.configure<MavenPublishBaseExtension> {
+        configure(when (moduleName) {
+            "garde-log-bom" -> JavaPlatform()
+            "garde-log-catalog" -> CatalogPublication()
+            else -> KotlinJvm(javadocJar = JavadocJar.Empty(), sourcesJar = true)
+        })
+        coordinates(project.group.toString(), moduleName, project.version.toString())
+        publishToMavenCentral()
+        if (providers.gradleProperty("signingInMemoryKey").isPresent) signAllPublications()
+        pom {
+            name.set(moduleName)
+            description.set(moduleDescriptions.getValue(moduleName))
+            url.set(repoUrl)
+            licenses {
+                license {
+                    name.set("MIT License")
+                    url.set("https://opensource.org/licenses/MIT")
+                    distribution.set("repo")
                 }
+            }
+            developers {
+                developer {
+                    id.set("gardeone12")
+                    name.set("Garde1")
+                    url.set("https://github.com/Gardeone12")
+                }
+            }
+            scm {
+                connection.set("scm:git:$repoUrl.git")
+                developerConnection.set("scm:git:ssh://git@github.com/Gardeone12/GLogStore.git")
+                url.set(repoUrl)
+            }
+            issueManagement {
+                system.set("GitHub Issues")
+                url.set("$repoUrl/issues")
             }
         }
     }
@@ -223,10 +283,10 @@ tasks.named("build") {
 
 tasks.register("publishToMavenLocal") {
     group = "publishing"
-    description = "Publishes all JVM library modules to the local Maven repository."
+    description = "Publishes the libraries, CLI, BOM, and catalog to the local Maven repository."
     dependsOn(
         subprojects
-            .filter { it.name !in setOf("garde-log-cli", "garde-log-benchmark") }
+            .filter { it.name in publishedModules }
             .map { it.tasks.named("publishToMavenLocal") },
     )
 }
@@ -246,7 +306,7 @@ tasks.register("apiCheck") {
     description = "Checks the public API snapshots for every published JVM module."
     dependsOn(
         subprojects
-            .filter { it.name !in setOf("garde-log-cli", "garde-log-benchmark") }
+            .filter { it.name in publishedLibraries }
             .map { it.tasks.named("apiCheck") },
     )
 }

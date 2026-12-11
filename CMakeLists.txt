@@ -1,0 +1,63 @@
+cmake_minimum_required(VERSION 3.16)
+set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/VERSION")
+file(STRINGS "${CMAKE_CURRENT_SOURCE_DIR}/VERSION" GLOGSTORE_VERSION LIMIT_COUNT 1)
+string(REGEX MATCH "^[0-9]+[.][0-9]+[.][0-9]+" _glog_version "${GLOGSTORE_VERSION}")
+project(GardeLogStore VERSION "${_glog_version}" LANGUAGES C)
+
+set(_glog_top OFF)
+if(CMAKE_SOURCE_DIR STREQUAL CMAKE_CURRENT_SOURCE_DIR)
+    set(_glog_top ON)
+endif()
+option(GLOGSTORE_BUILD_CPP "Build the C++17 wrapper" ON)
+include(CMakeDependentOption)
+cmake_dependent_option(GLOGSTORE_BUILD_TOOLS "Build the C++ CLI" ${_glog_top} "GLOGSTORE_BUILD_CPP" OFF)
+option(GLOGSTORE_BUILD_TESTS "Build the native fixture tests" ${_glog_top})
+option(GLOGSTORE_INSTALL "Install libraries, headers and package metadata" ${_glog_top})
+
+include(GNUInstallDirs)
+if(GLOGSTORE_BUILD_TESTS)
+    include(CTest)
+endif()
+if(WIN32 AND BUILD_SHARED_LIBS AND NOT CMAKE_RUNTIME_OUTPUT_DIRECTORY)
+    # Let the test executables and CLI load the C DLL from their own directory.
+    set(CMAKE_RUNTIME_OUTPUT_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/bin")
+endif()
+
+add_subdirectory(native/c-api)
+if(GLOGSTORE_BUILD_CPP)
+    enable_language(CXX)
+    add_subdirectory(native/cpp-wrapper)
+endif()
+if(GLOGSTORE_BUILD_TOOLS)
+    add_subdirectory(native/cpp-tools)
+endif()
+
+if(GLOGSTORE_INSTALL)
+    include(CMakePackageConfigHelpers)
+    set(_glog_cmake_dir "${CMAKE_INSTALL_LIBDIR}/cmake/GardeLogStore")
+    set(_glog_targets gardelogstore_c)
+    if(GLOGSTORE_BUILD_CPP)
+        list(APPEND _glog_targets gardelogstore_cpp)
+        install(DIRECTORY native/cpp-wrapper/include/ DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}")
+    endif()
+    install(DIRECTORY native/c-api/include/ DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}")
+    install(TARGETS ${_glog_targets} EXPORT GardeLogStoreTargets
+        RUNTIME DESTINATION "${CMAKE_INSTALL_BINDIR}"
+        LIBRARY DESTINATION "${CMAKE_INSTALL_LIBDIR}"
+        ARCHIVE DESTINATION "${CMAKE_INSTALL_LIBDIR}")
+    install(EXPORT GardeLogStoreTargets NAMESPACE GardeLogStore:: DESTINATION "${_glog_cmake_dir}")
+    configure_package_config_file(native/cmake/GardeLogStoreConfig.cmake.in
+        "${CMAKE_CURRENT_BINARY_DIR}/GardeLogStoreConfig.cmake" INSTALL_DESTINATION "${_glog_cmake_dir}")
+    write_basic_package_version_file("${CMAKE_CURRENT_BINARY_DIR}/GardeLogStoreConfigVersion.cmake"
+        VERSION "${PROJECT_VERSION}" COMPATIBILITY SameMinorVersion)
+    install(FILES "${CMAKE_CURRENT_BINARY_DIR}/GardeLogStoreConfig.cmake"
+        "${CMAKE_CURRENT_BINARY_DIR}/GardeLogStoreConfigVersion.cmake" DESTINATION "${_glog_cmake_dir}")
+    file(RELATIVE_PATH GLOGSTORE_PC_INCLUDE "${CMAKE_INSTALL_FULL_LIBDIR}/pkgconfig" "${CMAKE_INSTALL_FULL_INCLUDEDIR}")
+    set(GLOGSTORE_PC_DEFINES "")
+    if(WIN32 AND NOT BUILD_SHARED_LIBS)
+        set(GLOGSTORE_PC_DEFINES " -DGARDE_LOG_STATIC")
+    endif()
+    configure_file(native/cmake/gardelogstore-c.pc.in gardelogstore-c.pc @ONLY)
+    install(FILES "${CMAKE_CURRENT_BINARY_DIR}/gardelogstore-c.pc" DESTINATION "${CMAKE_INSTALL_LIBDIR}/pkgconfig")
+    install(FILES LICENSE DESTINATION "${CMAKE_INSTALL_DATADIR}/licenses/gardelogstore")
+endif()

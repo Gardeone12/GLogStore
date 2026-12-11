@@ -1,0 +1,7 @@
+@PACKAGE_INIT@
+include("${CMAKE_CURRENT_LIST_DIR}/GardeLogStoreTargets.cmake")
+set(GardeLogStore_c_FOUND TRUE)
+if(TARGET GardeLogStore::cpp)
+    set(GardeLogStore_cpp_FOUND TRUE)
+endif()
+check_required_components(GardeLogStore)

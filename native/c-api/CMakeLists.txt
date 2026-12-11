@@ -1,53 +1,38 @@
 cmake_minimum_required(VERSION 3.16)
 project(gardelogstore_c LANGUAGES C)
+include(GNUInstallDirs)
 
-set(GARDE_LOG_C_SOURCES src/garde_log.c)
-
-add_library(gardelogstore_c STATIC ${GARDE_LOG_C_SOURCES})
-add_library(gardelogstore_c_shared SHARED ${GARDE_LOG_C_SOURCES})
-set_target_properties(gardelogstore_c_shared PROPERTIES OUTPUT_NAME gardelogstore_c)
-
-function(garde_log_configure_target target)
-    target_include_directories(
-        ${target}
-        PUBLIC
-            $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
-            $<INSTALL_INTERFACE:include>
-    )
-    set_target_properties(
-        ${target}
-        PROPERTIES
-            C_STANDARD 99
-            C_STANDARD_REQUIRED YES
-            C_EXTENSIONS NO
-            POSITION_INDEPENDENT_CODE YES
-    )
-    if(WIN32)
-        if(${target} STREQUAL "gardelogstore_c_shared")
-            target_compile_definitions(${target} PRIVATE GARDE_LOG_EXPORTS)
-        else()
-            target_compile_definitions(${target} PUBLIC GARDE_LOG_STATIC)
-        endif()
-    elseif(UNIX)
-        # fseeko/ftello declarations and 64-bit off_t are POSIX features.
-        target_compile_definitions(
-            ${target}
-            PRIVATE _FILE_OFFSET_BITS=64 _POSIX_C_SOURCE=200809L
-        )
-    endif()
-    if(MSVC)
-        target_compile_options(${target} PRIVATE /W4 /WX)
+add_library(gardelogstore_c src/garde_log.c)
+add_library(GardeLogStore::c ALIAS gardelogstore_c)
+set_target_properties(gardelogstore_c PROPERTIES EXPORT_NAME c
+    C_STANDARD 99 C_STANDARD_REQUIRED YES C_EXTENSIONS NO POSITION_INDEPENDENT_CODE YES)
+if(DEFINED GardeLogStore_VERSION)
+    set_target_properties(gardelogstore_c PROPERTIES
+        VERSION "${GardeLogStore_VERSION}" SOVERSION "${GardeLogStore_VERSION_MAJOR}")
+endif()
+target_include_directories(gardelogstore_c PUBLIC
+    "$<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>"
+    "$<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>")
+if(WIN32)
+    if(BUILD_SHARED_LIBS)
+        target_compile_definitions(gardelogstore_c PRIVATE GARDE_LOG_EXPORTS)
     else()
-        target_compile_options(${target} PRIVATE -Wall -Wextra -Wpedantic -Werror)
+        target_compile_definitions(gardelogstore_c PUBLIC GARDE_LOG_STATIC)
     endif()
-endfunction()
+elseif(UNIX)
+    target_compile_definitions(gardelogstore_c PRIVATE _FILE_OFFSET_BITS=64 _POSIX_C_SOURCE=200809L)
+endif()
+if(MSVC)
+    target_compile_options(gardelogstore_c PRIVATE /W4 /WX)
+else()
+    target_compile_options(gardelogstore_c PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
 
-garde_log_configure_target(gardelogstore_c)
-garde_log_configure_target(gardelogstore_c_shared)
-
-include(CTest)
+if(CMAKE_SOURCE_DIR STREQUAL CMAKE_CURRENT_SOURCE_DIR)
+    include(CTest)
+endif()
 option(GARDE_LOG_C_API_BUILD_TESTS "Build C API tests" ON)
-if(BUILD_TESTING AND GARDE_LOG_C_API_BUILD_TESTS)
+if((GLOGSTORE_BUILD_TESTS OR CMAKE_SOURCE_DIR STREQUAL CMAKE_CURRENT_SOURCE_DIR) AND BUILD_TESTING AND GARDE_LOG_C_API_BUILD_TESTS)
     add_executable(gardelogstore_c_test tests/garde_log_test.c)
     target_link_libraries(gardelogstore_c_test PRIVATE gardelogstore_c)
     target_compile_definitions(

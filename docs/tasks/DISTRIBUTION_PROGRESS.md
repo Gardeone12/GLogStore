@@ -6,3 +6,4 @@
 | P2 | Built and published all 13 modules locally, verified Java 17 class files, the BOM and catalog publications, manifests and POMs. Tests passed on JDK 17 and 21. All 18 JVM packages have one owner. The only API dump change moves `GardeLogBackendSelector` into `ru.garde.logstore.jvm.backend`. Windows fixture checkouts now preserve checksum-covered bytes. |
 | P3 | Ran the JitPack install command locally on JDK 17. All 13 `test-1` POMs and their internal dependencies use `com.github.Gardeone12.GLogStore`. |
 | P4 | Static and shared Windows builds passed both CTest fixtures and installed their CMake targets, headers, pkg-config metadata, CLI and license. The standalone strict native script also passed. |
+| P5 | The `gardelogstore` crate passed eight shared-fixture tests, Clippy and a crates.io dry run. The verified archive contains seven files. Fixture-dependent tests now live in the checkout's integration test directory. |

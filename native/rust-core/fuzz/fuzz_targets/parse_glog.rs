@@ -1,6 +1,6 @@
 #![no_main]
 
-use gardelogstore_rust_core::GardeLogReader;
+use gardelogstore::GardeLogReader;
 use libfuzzer_sys::fuzz_target;
 use std::io::Write;
 

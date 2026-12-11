@@ -1,10 +1,16 @@
 [package]
-name = "gardelogstore-rust-core"
+name = "gardelogstore"
 version = "0.2.0-dev"
 edition = "2021"
-description = "Experimental native core for GardeLogStore"
+description = "Read-only parser for the GardeLogStore append-only binary log format v1"
 license = "MIT"
+repository = "https://github.com/Gardeone12/GLogStore"
+homepage = "https://github.com/Gardeone12/GLogStore#readme"
+readme = "README.md"
+keywords = ["log", "append-only", "storage", "binary-format", "journal"]
+categories = ["database-implementations", "parser-implementations", "encoding"]
+include = ["/src/**", "/Cargo.toml", "/README.md", "/LICENSE"]
 
 [lib]
-name = "gardelogstore_rust_core"
+name = "gardelogstore"
 path = "src/lib.rs"

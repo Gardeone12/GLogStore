@@ -9,7 +9,7 @@ cargo-fuzz = true
 
 [dependencies]
 libfuzzer-sys = "0.4"
-gardelogstore-rust-core = { path = ".." }
+gardelogstore = { path = ".." }
 
 [[bin]]
 name = "parse_glog"

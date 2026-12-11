@@ -1,6 +1,22 @@
-# Rust core
+# gardelogstore
 
-Experimental safe read-only format-v1 parser. It is dependency-free, contains
-no unsafe code, and implements typed errors, CRC/index validation, iteration,
-lookup, ranges, and tail reads. Run `cargo fmt --check`, Clippy with warnings as
-errors, and `cargo test`. The separate `fuzz/` package is for cargo-fuzz.
+Read-only Rust reader for GardeLogStore binary format v1. The crate provides
+typed errors, checksum and index verification, iteration, lookups, ranges and
+tail reads. It has no third-party dependencies.
+
+```sh
+cargo add gardelogstore
+```
+
+```rust
+use gardelogstore::{GardeLogError, GardeLogReader};
+
+fn main() -> Result<(), GardeLogError> {
+    let reader = GardeLogReader::open("logs/history.glog")?;
+    println!("{} records", reader.metadata().len());
+    Ok(())
+}
+```
+
+The repository contains shared fixture tests and a separate cargo-fuzz package.
+Run `cargo test` and `cargo clippy --all-targets -- -D warnings` in a checkout.

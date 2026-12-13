@@ -23,6 +23,8 @@ elseif(UNIX)
     target_compile_definitions(gardelogstore_c PRIVATE _FILE_OFFSET_BITS=64 _POSIX_C_SOURCE=200809L)
 endif()
 if(MSVC)
+    # MSVC deprecates the portable C file APIs used by the reader (C4996).
+    target_compile_definitions(gardelogstore_c PRIVATE _CRT_SECURE_NO_WARNINGS)
     target_compile_options(gardelogstore_c PRIVATE /W4 /WX)
 else()
     target_compile_options(gardelogstore_c PRIVATE -Wall -Wextra -Wpedantic -Werror)

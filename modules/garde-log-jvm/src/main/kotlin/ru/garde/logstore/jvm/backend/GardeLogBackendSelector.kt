@@ -173,9 +173,7 @@ object GardeLogBackendSelector {
         val discovered =
             listOfNotNull(service.classLoader, Thread.currentThread().contextClassLoader)
                 .distinct()
-                .flatMap { ServiceLoader.load(service, it).stream().toList() }
-                .distinctBy { it.type().name }
-                .map { it.get() }
+                .flatMap { ServiceLoader.load(service, it) }
         val registered =
             (listOf(builtIn) + discovered)
                 .distinctBy { provider -> provider::class.java.name }

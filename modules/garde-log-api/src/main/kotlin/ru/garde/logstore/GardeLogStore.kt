@@ -289,9 +289,8 @@ abstract class GardeLogStore : AutoCloseable {
             val providers =
                 listOfNotNull(service.classLoader, Thread.currentThread().contextClassLoader)
                     .distinct()
-                    .flatMap { ServiceLoader.load(service, it).stream().toList() }
-                    .distinctBy { it.type().name }
-                    .map { it.get() }
+                    .flatMap { ServiceLoader.load(service, it) }
+                    .distinctBy { it::class.java.name }
             val provider =
                 when (providers.size) {
                     0 -> throw IllegalStateException(

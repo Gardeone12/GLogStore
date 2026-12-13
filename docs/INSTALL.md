@@ -298,3 +298,4 @@ jbang io.github.gardeone12:garde-log-cli:0.2.0 verify logs history
 | JPMS reports a split package | Remove older GardeLogStore JARs from the module path. The selector now lives in `ru.garde.logstore.jvm.backend`. |
 | A method or class is missing at runtime | Import the BOM, use one group and inspect the resolved versions of all modules and Kotlin. |
 | Windows cannot load the native DLL | Match the archive architecture and put `shared/bin` on the executable's DLL search path. |
+| WinLibs pkgconf splits a path at a space | Use `find_package(GardeLogStore CONFIG REQUIRED)` directly or choose a prefix without spaces for pkgconf. |

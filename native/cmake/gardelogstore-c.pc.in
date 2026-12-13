@@ -4,5 +4,5 @@ includedir=${pcfiledir}/@GLOGSTORE_PC_INCLUDE@
 Name: GardeLogStore C
 Description: Read-only C99 interface to the GardeLogStore binary log
 Version: @GLOGSTORE_VERSION@
-Libs: -L"${libdir}" -lgardelogstore_c
-Cflags: -I"${includedir}"@GLOGSTORE_PC_DEFINES@
+Libs: -L${libdir} -lgardelogstore_c
+Cflags: -I${includedir}@GLOGSTORE_PC_DEFINES@

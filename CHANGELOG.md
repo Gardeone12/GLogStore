@@ -7,14 +7,14 @@
 - Declared `modules/**` the canonical implementation tree, isolated the restored
   root `src/**` archive from compilation, and added a source-topology gate.
 - Added ServiceLoader-based JVM provider discovery without an API/JVM cycle.
-- Added the `GardeLogBackendProvider` ServiceLoader SPI, registry descriptors
+- Added the `GlogBackendProvider` ServiceLoader SPI, registry descriptors
   with enforced `READ`/`APPEND`/`VERIFY`/`REPAIR` capabilities, and explicit
-  `GardeLogBackendSelection` results carrying requested, AUTO-selected, actually
+  `GlogBackendSelection` results carrying requested, AUTO-selected, actually
   resolved modes, required capabilities, and observable fallback reasons.
 - Made backend-only `open` fail closed by default, limited fallback to typed
   backend unavailability, and preserved I/O, corruption, locking, permission,
   and configuration failures. Duplicate modes now raise
-  `GardeLogBackendProviderConflictException` instead of falling back.
+  `GlogBackendProviderConflictException` instead of falling back.
 - Added writer file locking and a non-mutating read-only mode.
 - Made append rollback-aware and added explicit durability modes.
 - Replaced in-memory index duplication with fixed-entry binary search.
@@ -40,13 +40,17 @@
 
 ### Distribution
 
-- **Pre-1.0 migration.** Change Maven coordinates from `ru.garde` to
-  `io.github.gardeone12`. JVM artifacts now target Java 17 and run on Java
-  17 and 21. Update imports of `ru.garde.logstore.backend.GardeLogBackendSelector`
-  to `ru.garde.logstore.jvm.backend.GardeLogBackendSelector` to use the JVM
-  selector on the module path. Its members are unchanged.
-- The Rust package `gardelogstore-rust-core` and library `gardelogstore_rust_core`
-  are now both named `gardelogstore`.
+- **Pre-1.0 migration.** Glog uses Maven coordinates `io.github.gardeone12:glog-*`,
+  JVM packages under `ru.glog`, and the `Glog.open` entry point. Recompile
+  consumers after updating imports. The backend selector lives in
+  `ru.glog.jvm.backend.GlogBackendSelector` for Java module path compatibility.
+  JVM artifacts target Java 17 and run on Java 17 and 21.
+- Use `glog.backend` for backend selection. JDBC transfers default to
+  `glog_records`. To keep using an existing SQL table, pass its name as
+  `tableName`. Existing format-v1 stores can be opened directly.
+- The Rust package is `glog-core` and its library is imported as `glog`.
+  The .NET packages are `Glog.Core` and `Glog.Tools`. Use `glog` for the
+  JVM CLI, `glog-dotnet` for .NET and `glog-cli` for the native reader.
 - Added a Maven BOM and version catalog, a JitPack build, JVM CLI archives
   and a JBang alias. Shaded applications can discover the JVM provider even
   with an isolated thread context classloader.

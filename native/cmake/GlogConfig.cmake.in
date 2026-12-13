@@ -1,0 +1,7 @@
+@PACKAGE_INIT@
+include("${CMAKE_CURRENT_LIST_DIR}/GlogTargets.cmake")
+set(Glog_c_FOUND TRUE)
+if(TARGET Glog::cpp)
+    set(Glog_cpp_FOUND TRUE)
+endif()
+check_required_components(Glog)

@@ -5,11 +5,11 @@ plugins {
 
 repositories { mavenLocal(); mavenCentral() }
 dependencies {
-    implementation("io.github.gardeone12:garde-log-jvm:${providers.gradleProperty("glogVersion").get()}")
+    implementation("io.github.gardeone12:glog-jvm:${providers.gradleProperty("glogVersion").get()}")
 }
 application { mainClass.set("RelocatedSmoke") }
 tasks.shadowJar {
     archiveFileName.set("smoke.jar")
     mergeServiceFiles()
-    relocate("ru.garde.logstore", "shaded.glog")
+    relocate("ru.glog", "shaded.glog")
 }

@@ -6,7 +6,7 @@
     <RepositoryUrl>https://github.com/Gardeone12/GLogStore</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
     <PackageProjectUrl>$(RepositoryUrl)</PackageProjectUrl>
-    <PackageTags>log;append-only;storage;binary-format;glogstore</PackageTags>
+    <PackageTags>log;append-only;storage;binary-format;glog</PackageTags>
     <IncludeSymbols>true</IncludeSymbols>
     <SymbolPackageFormat>snupkg</SymbolPackageFormat>
     <PublishRepositoryUrl>true</PublishRepositoryUrl>

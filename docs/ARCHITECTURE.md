@@ -19,14 +19,14 @@ api <- format <- jvm <- java-api
               +----- reference format implementation
 ```
 
-`garde-log-api` does not reference filesystem code. `GardeLogStore.open` finds a
-`GardeLogStoreProvider` through `ServiceLoader`; the JVM module supplies it.
-Format encoding is isolated in `garde-log-format`. Optional modules depend on
+`glog-api` does not reference filesystem code. `Glog.open` finds a
+`GlogProvider` through `ServiceLoader`; the JVM module supplies it.
+Format encoding is isolated in `glog-format`. Optional modules depend on
 the smallest useful lower layer and do not create cycles.
 
 Backend selection uses a second, deliberately separate SPI.
-`GardeLogBackendProvider` implementations are discovered through
-`ServiceLoader` and publish `GardeLogBackendDescriptor` metadata for one
+`GlogBackendProvider` implementations are discovered through
+`ServiceLoader` and publish `GlogBackendDescriptor` metadata for one
 concrete mode. Descriptors expose availability plus `READ`, `APPEND`, `VERIFY`,
 and `REPAIR` capabilities. Provider construction and descriptor inspection must
 not eagerly load optional native libraries. Before opening a provider, the
@@ -34,7 +34,7 @@ selector derives required capabilities from `LogStoreOptions`: read-only mode
 requires `READ` and `VERIFY`, while writable mode requires all four. A provider
 missing any required capability is treated as unavailable for that selection.
 
-`GardeLogBackendSelector.select` returns `GardeLogBackendSelection`, retaining
+`GlogBackendSelector.select` returns `GlogBackendSelection`, retaining
 `requestedMode`, `selectedMode` after resolving `AUTO`, the actually opened
 `resolvedMode`, `requiredCapabilities`, and an explicit `fallbackReason`.
 Providers open only their own implementation; fallback policy belongs to the
@@ -42,12 +42,12 @@ selector. The backend-only `open` API defaults `fallbackToJvm` to `false`, while
 the auditable `select` API can return an explicit fallback decision.
 
 Only backend unavailability is a fallback signal. A provider must use
-`GardeLogBackendUnavailableException` when runtime probing proves it cannot run.
+`GlogBackendUnavailableException` when runtime probing proves it cannot run.
 I/O, corruption, locking, permission, service configuration, and other
 operational failures propagate instead of opening or mutating a JVM store.
 Duplicate providers for one mode throw
-`GardeLogBackendProviderConflictException` and never fall back. `AUTO` is a
-policy and defaults to JVM unless a valid `gardelogstore.backend` property
+`GlogBackendProviderConflictException` and never fall back. `AUTO` is a
+policy and defaults to JVM unless a valid `glog.backend` property
 selects another concrete mode.
 
 ## Storage invariants and concurrency
@@ -83,6 +83,6 @@ Multiple threads may call lookup, range, tail, and iteration APIs safely, but
 access to the shared seek cursor is serialized; it is not concurrent positional
 I/O.
 
-Minecraft contains schemas and an adapter over an opened `GardeLogStore`, never
+Minecraft contains schemas and an adapter over an opened `Glog`, never
 a runtime backend or platform API. Android and Web contain documentation, not
 runtime claims.

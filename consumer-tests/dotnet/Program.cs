@@ -1,5 +1,5 @@
-using GardeLogStore.Core;
+using Glog.Core;
 
-var result = new GardeLogStoreClient(args[0], "store").Verify();
+var result = new GlogClient(args[0], "store").Verify();
 if (!result.Ok || result.RecordCount != 2)
     throw new System.InvalidOperationException(result.Message);

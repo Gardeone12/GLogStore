@@ -7,7 +7,7 @@ val jpms = sourceSets.create("jpms")
 
 dependencies {
     implementation(platform(glog.bom))
-    implementation("io.github.gardeone12:garde-log-jvm")
+    implementation("io.github.gardeone12:glog-jvm")
     add(jpms.implementationConfigurationName, glog.api)
 }
 application { mainClass.set("SmokeKt") }

@@ -1,4 +1,4 @@
-//! Safe read-only parser for GardeLogStore format v1.
+//! Safe read-only parser for Glog format v1.
 
 use std::error::Error;
 use std::fmt::{Display, Formatter};
@@ -13,7 +13,7 @@ const MIN_STORED_RECORD_BYTES: i32 = 32;
 const MAX_PAYLOAD_BYTES: usize = 256 * 1024 * 1024;
 
 #[derive(Debug)]
-pub enum GardeLogError {
+pub enum GlogError {
     InvalidArgument(&'static str),
     Io(std::io::Error),
     BadMagic,
@@ -49,7 +49,7 @@ pub enum GardeLogError {
     Overflow,
 }
 
-impl Display for GardeLogError {
+impl Display for GlogError {
     fn fmt(&self, formatter: &mut Formatter<'_>) -> std::fmt::Result {
         match self {
             Self::InvalidArgument(message) => write!(formatter, "invalid argument: {message}"),
@@ -86,16 +86,16 @@ impl Display for GardeLogError {
     }
 }
 
-impl Error for GardeLogError {}
+impl Error for GlogError {}
 
-impl From<std::io::Error> for GardeLogError {
+impl From<std::io::Error> for GlogError {
     fn from(value: std::io::Error) -> Self {
         Self::Io(value)
     }
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct GardeLogRecord {
+pub struct GlogRecord {
     pub id: i64,
     pub timestamp_millis: i64,
     pub record_type: i32,
@@ -104,7 +104,7 @@ pub struct GardeLogRecord {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct GardeLogRecordMeta {
+pub struct GlogRecordMeta {
     pub id: i64,
     pub timestamp_millis: i64,
     pub record_type: i32,
@@ -114,16 +114,16 @@ pub struct GardeLogRecordMeta {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct GardeLogVerifyResult {
+pub struct GlogVerifyResult {
     pub ok: bool,
-    pub issue_kind: GardeLogIssueKind,
+    pub issue_kind: GlogIssueKind,
     pub record_count: u64,
     pub index_entry_count: u64,
     pub issues: Vec<String>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum GardeLogIssueKind {
+pub enum GlogIssueKind {
     None,
     InvalidMagic,
     UnsupportedVersion,
@@ -137,7 +137,7 @@ pub enum GardeLogIssueKind {
     IndexOutOfSync,
 }
 
-impl GardeLogIssueKind {
+impl GlogIssueKind {
     pub fn as_str(self) -> &'static str {
         match self {
             Self::None => "NONE",
@@ -156,7 +156,7 @@ impl GardeLogIssueKind {
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum GardeLogStatus {
+pub enum GlogStatus {
     Ok,
     InvalidArgument,
     IoError,
@@ -165,14 +165,14 @@ pub enum GardeLogStatus {
     Corrupt,
 }
 
-pub struct GardeLogReader {
+pub struct GlogReader {
     file: Mutex<File>,
     file_size: u64,
-    metadata: Vec<GardeLogRecordMeta>,
+    metadata: Vec<GlogRecordMeta>,
 }
 
-impl GardeLogReader {
-    pub fn open(path: impl AsRef<Path>) -> Result<Self, GardeLogError> {
+impl GlogReader {
+    pub fn open(path: impl AsRef<Path>) -> Result<Self, GlogError> {
         let path = path.as_ref();
         let mut file = File::open(path)?;
         validate_header(&mut file, *b"GLOG")?;
@@ -183,13 +183,13 @@ impl GardeLogReader {
         while offset < file_size {
             let (record, meta) = read_record_at(&mut file, offset, file_size)?;
             if record.id == previous_id {
-                return Err(GardeLogError::DuplicateId {
+                return Err(GlogError::DuplicateId {
                     offset,
                     id: record.id,
                 });
             }
             if record.id < previous_id {
-                return Err(GardeLogError::NonMonotonicId {
+                return Err(GlogError::NonMonotonicId {
                     offset,
                     id: record.id,
                     previous_id,
@@ -198,7 +198,7 @@ impl GardeLogReader {
             previous_id = record.id;
             offset = offset
                 .checked_add(u64::from(meta.length))
-                .ok_or(GardeLogError::Overflow)?;
+                .ok_or(GlogError::Overflow)?;
             metadata.push(meta);
         }
         Ok(Self {
@@ -208,11 +208,11 @@ impl GardeLogReader {
         })
     }
 
-    pub fn metadata(&self) -> &[GardeLogRecordMeta] {
+    pub fn metadata(&self) -> &[GlogRecordMeta] {
         &self.metadata
     }
 
-    pub fn read_by_id(&self, id: i64) -> Result<Option<GardeLogRecord>, GardeLogError> {
+    pub fn read_by_id(&self, id: i64) -> Result<Option<GlogRecord>, GlogError> {
         let position = self.metadata.binary_search_by_key(&id, |meta| meta.id);
         match position {
             Ok(index) => {
@@ -229,11 +229,7 @@ impl GardeLogReader {
         }
     }
 
-    pub fn read_range(
-        &self,
-        start_id: i64,
-        limit: usize,
-    ) -> Result<Vec<GardeLogRecord>, GardeLogError> {
+    pub fn read_range(&self, start_id: i64, limit: usize) -> Result<Vec<GlogRecord>, GlogError> {
         let start = self.metadata.partition_point(|meta| meta.id < start_id);
         let mut file = lock_file(&self.file)?;
         self.metadata[start..]
@@ -246,7 +242,7 @@ impl GardeLogReader {
             .collect()
     }
 
-    pub fn read_last(&self, limit: usize) -> Result<Vec<GardeLogRecord>, GardeLogError> {
+    pub fn read_last(&self, limit: usize) -> Result<Vec<GlogRecord>, GlogError> {
         let start = self.metadata.len().saturating_sub(limit);
         let mut file = lock_file(&self.file)?;
         self.metadata[start..]
@@ -258,8 +254,8 @@ impl GardeLogReader {
             .collect()
     }
 
-    pub fn iter(&self) -> Result<GardeLogIterator<'_>, GardeLogError> {
-        Ok(GardeLogIterator {
+    pub fn iter(&self) -> Result<GlogIterator<'_>, GlogError> {
+        Ok(GlogIterator {
             file: &self.file,
             file_size: self.file_size,
             metadata: self.metadata.iter().enumerate(),
@@ -267,14 +263,14 @@ impl GardeLogReader {
     }
 }
 
-pub struct GardeLogIterator<'a> {
+pub struct GlogIterator<'a> {
     file: &'a Mutex<File>,
     file_size: u64,
-    metadata: std::iter::Enumerate<std::slice::Iter<'a, GardeLogRecordMeta>>,
+    metadata: std::iter::Enumerate<std::slice::Iter<'a, GlogRecordMeta>>,
 }
 
-impl Iterator for GardeLogIterator<'_> {
-    type Item = Result<GardeLogRecord, GardeLogError>;
+impl Iterator for GlogIterator<'_> {
+    type Item = Result<GlogRecord, GlogError>;
 
     fn next(&mut self) -> Option<Self::Item> {
         let (ordinal, meta) = self.metadata.next()?;
@@ -286,20 +282,20 @@ impl Iterator for GardeLogIterator<'_> {
     }
 }
 
-fn lock_file(file: &Mutex<File>) -> Result<MutexGuard<'_, File>, GardeLogError> {
+fn lock_file(file: &Mutex<File>) -> Result<MutexGuard<'_, File>, GlogError> {
     file.lock()
-        .map_err(|_| GardeLogError::Io(std::io::Error::other("reader file lock is poisoned")))
+        .map_err(|_| GlogError::Io(std::io::Error::other("reader file lock is poisoned")))
 }
 
 fn read_meta(
     file: &mut File,
     file_size: u64,
-    meta: &GardeLogRecordMeta,
+    meta: &GlogRecordMeta,
     ordinal: u64,
-) -> Result<GardeLogRecord, GardeLogError> {
+) -> Result<GlogRecord, GlogError> {
     let (record, actual) = read_record_at(file, meta.offset, file_size)?;
     if &actual != meta {
-        return Err(GardeLogError::InvalidIndex {
+        return Err(GlogError::InvalidIndex {
             ordinal,
             message: "iterator metadata does not match the GLOG record",
         });
@@ -307,21 +303,19 @@ fn read_meta(
     Ok(record)
 }
 
-pub fn read_index(path: impl AsRef<Path>) -> Result<Vec<GardeLogRecordMeta>, GardeLogError> {
+pub fn read_index(path: impl AsRef<Path>) -> Result<Vec<GlogRecordMeta>, GlogError> {
     let mut file = File::open(path)?;
     validate_header(&mut file, *b"GIDX")?;
     let size = file.metadata()?.len();
-    let bytes = size
-        .checked_sub(HEADER_BYTES)
-        .ok_or(GardeLogError::Overflow)?;
+    let bytes = size.checked_sub(HEADER_BYTES).ok_or(GlogError::Overflow)?;
     if bytes % INDEX_ENTRY_BYTES != 0 {
-        return Err(GardeLogError::InvalidLength {
+        return Err(GlogError::InvalidLength {
             offset: HEADER_BYTES,
-            length: i64::try_from(bytes).map_err(|_| GardeLogError::Overflow)?,
+            length: i64::try_from(bytes).map_err(|_| GlogError::Overflow)?,
         });
     }
     let count = bytes / INDEX_ENTRY_BYTES;
-    let capacity = usize::try_from(count).map_err(|_| GardeLogError::Overflow)?;
+    let capacity = usize::try_from(count).map_err(|_| GlogError::Overflow)?;
     let mut entries = Vec::with_capacity(capacity);
     let mut previous_id = 0_i64;
     let mut previous_end = HEADER_BYTES;
@@ -329,42 +323,26 @@ pub fn read_index(path: impl AsRef<Path>) -> Result<Vec<GardeLogRecordMeta>, Gar
         let mut bytes = [0_u8; INDEX_ENTRY_BYTES as usize];
         file.read_exact(&mut bytes)
             .map_err(|error| map_truncated(error, file.stream_position().unwrap_or(0)))?;
-        let meta = GardeLogRecordMeta {
-            id: i64::from_be_bytes(
-                bytes[0..8]
-                    .try_into()
-                    .map_err(|_| GardeLogError::Overflow)?,
-            ),
+        let meta = GlogRecordMeta {
+            id: i64::from_be_bytes(bytes[0..8].try_into().map_err(|_| GlogError::Overflow)?),
             timestamp_millis: i64::from_be_bytes(
-                bytes[8..16]
-                    .try_into()
-                    .map_err(|_| GardeLogError::Overflow)?,
+                bytes[8..16].try_into().map_err(|_| GlogError::Overflow)?,
             ),
             record_type: i32::from_be_bytes(
-                bytes[16..20]
-                    .try_into()
-                    .map_err(|_| GardeLogError::Overflow)?,
+                bytes[16..20].try_into().map_err(|_| GlogError::Overflow)?,
             ),
-            flags: i32::from_be_bytes(
-                bytes[20..24]
-                    .try_into()
-                    .map_err(|_| GardeLogError::Overflow)?,
-            ),
+            flags: i32::from_be_bytes(bytes[20..24].try_into().map_err(|_| GlogError::Overflow)?),
             offset: u64::try_from(i64::from_be_bytes(
-                bytes[24..32]
-                    .try_into()
-                    .map_err(|_| GardeLogError::Overflow)?,
+                bytes[24..32].try_into().map_err(|_| GlogError::Overflow)?,
             ))
-            .map_err(|_| GardeLogError::InvalidIndex {
+            .map_err(|_| GlogError::InvalidIndex {
                 ordinal,
                 message: "negative offset",
             })?,
             length: u32::try_from(i32::from_be_bytes(
-                bytes[32..36]
-                    .try_into()
-                    .map_err(|_| GardeLogError::Overflow)?,
+                bytes[32..36].try_into().map_err(|_| GlogError::Overflow)?,
             ))
-            .map_err(|_| GardeLogError::InvalidIndex {
+            .map_err(|_| GlogError::InvalidIndex {
                 ordinal,
                 message: "negative length",
             })?,
@@ -372,9 +350,9 @@ pub fn read_index(path: impl AsRef<Path>) -> Result<Vec<GardeLogRecordMeta>, Gar
         let end = meta
             .offset
             .checked_add(u64::from(meta.length))
-            .ok_or(GardeLogError::Overflow)?;
+            .ok_or(GlogError::Overflow)?;
         if meta.id <= previous_id || meta.offset != previous_end || meta.length < 36 {
-            return Err(GardeLogError::InvalidIndex {
+            return Err(GlogError::InvalidIndex {
                 ordinal,
                 message: "ids, offsets, or lengths are unsafe",
             });
@@ -386,11 +364,11 @@ pub fn read_index(path: impl AsRef<Path>) -> Result<Vec<GardeLogRecordMeta>, Gar
     Ok(entries)
 }
 
-pub fn verify(log_path: impl AsRef<Path>, index_path: impl AsRef<Path>) -> GardeLogVerifyResult {
-    let reader = GardeLogReader::open(log_path);
+pub fn verify(log_path: impl AsRef<Path>, index_path: impl AsRef<Path>) -> GlogVerifyResult {
+    let reader = GlogReader::open(log_path);
     let index = read_index(index_path);
     let mut issues = Vec::new();
-    let mut issue_kind = GardeLogIssueKind::None;
+    let mut issue_kind = GlogIssueKind::None;
     let records = match reader {
         Ok(reader) => reader.metadata,
         Err(error) => {
@@ -402,18 +380,18 @@ pub fn verify(log_path: impl AsRef<Path>, index_path: impl AsRef<Path>) -> Garde
     let index_entries = match index {
         Ok(entries) => entries,
         Err(error) => {
-            if issue_kind == GardeLogIssueKind::None {
-                issue_kind = GardeLogIssueKind::IndexCorrupt;
+            if issue_kind == GlogIssueKind::None {
+                issue_kind = GlogIssueKind::IndexCorrupt;
             }
             issues.push(error.to_string());
             Vec::new()
         }
     };
     if issues.is_empty() && records != index_entries {
-        issue_kind = GardeLogIssueKind::IndexOutOfSync;
+        issue_kind = GlogIssueKind::IndexOutOfSync;
         issues.push("index entries do not match GLOG records".to_owned());
     }
-    GardeLogVerifyResult {
+    GlogVerifyResult {
         ok: issues.is_empty(),
         issue_kind,
         record_count: records.len() as u64,
@@ -422,35 +400,35 @@ pub fn verify(log_path: impl AsRef<Path>, index_path: impl AsRef<Path>) -> Garde
     }
 }
 
-pub fn read_magic(path: &str) -> Result<[u8; 4], GardeLogStatus> {
+pub fn read_magic(path: &str) -> Result<[u8; 4], GlogStatus> {
     if path.trim().is_empty() {
-        return Err(GardeLogStatus::InvalidArgument);
+        return Err(GlogStatus::InvalidArgument);
     }
-    let mut file = File::open(path).map_err(|_| GardeLogStatus::IoError)?;
+    let mut file = File::open(path).map_err(|_| GlogStatus::IoError)?;
     let mut magic = [0_u8; 4];
     file.read_exact(&mut magic)
-        .map_err(|_| GardeLogStatus::IoError)?;
+        .map_err(|_| GlogStatus::IoError)?;
     Ok(magic)
 }
 
-pub fn verify_file(path: &str) -> GardeLogVerifyResult {
+pub fn verify_file(path: &str) -> GlogVerifyResult {
     let result = match read_magic(path) {
         Ok(magic) if magic == *b"GLOG" => {
-            GardeLogReader::open(path).map(|reader| (reader.metadata.len() as u64, 0))
+            GlogReader::open(path).map(|reader| (reader.metadata.len() as u64, 0))
         }
         Ok(magic) if magic == *b"GIDX" => read_index(path).map(|entries| (0, entries.len() as u64)),
-        Ok(_) => Err(GardeLogError::BadMagic),
-        Err(_) => Err(GardeLogError::InvalidArgument("path cannot be opened")),
+        Ok(_) => Err(GlogError::BadMagic),
+        Err(_) => Err(GlogError::InvalidArgument("path cannot be opened")),
     };
     match result {
-        Ok((record_count, index_entry_count)) => GardeLogVerifyResult {
+        Ok((record_count, index_entry_count)) => GlogVerifyResult {
             ok: true,
-            issue_kind: GardeLogIssueKind::None,
+            issue_kind: GlogIssueKind::None,
             record_count,
             index_entry_count,
             issues: Vec::new(),
         },
-        Err(error) => GardeLogVerifyResult {
+        Err(error) => GlogVerifyResult {
             ok: false,
             issue_kind: classify_file_error(&error),
             record_count: 0,
@@ -460,51 +438,45 @@ pub fn verify_file(path: &str) -> GardeLogVerifyResult {
     }
 }
 
-fn classify_log_error(error: &GardeLogError) -> GardeLogIssueKind {
+fn classify_log_error(error: &GlogError) -> GlogIssueKind {
     match error {
-        GardeLogError::BadMagic => GardeLogIssueKind::InvalidMagic,
-        GardeLogError::HeaderTruncated => GardeLogIssueKind::InvalidMagic,
-        GardeLogError::UnsupportedVersion(_) => GardeLogIssueKind::UnsupportedVersion,
-        GardeLogError::Truncated { .. } => GardeLogIssueKind::PartialLastRecord,
-        GardeLogError::InvalidLength { .. } | GardeLogError::Overflow => {
-            GardeLogIssueKind::InvalidLength
-        }
-        GardeLogError::InvalidId { .. } => GardeLogIssueKind::InvalidId,
-        GardeLogError::DuplicateId { .. } => GardeLogIssueKind::DuplicateId,
-        GardeLogError::NonMonotonicId { .. } => GardeLogIssueKind::NonMonotonicId,
-        GardeLogError::CrcMismatch { .. } => GardeLogIssueKind::CrcMismatch,
-        GardeLogError::InvalidIndex { .. } => GardeLogIssueKind::IndexCorrupt,
-        GardeLogError::InvalidArgument(_) | GardeLogError::Io(_) => GardeLogIssueKind::InvalidMagic,
+        GlogError::BadMagic => GlogIssueKind::InvalidMagic,
+        GlogError::HeaderTruncated => GlogIssueKind::InvalidMagic,
+        GlogError::UnsupportedVersion(_) => GlogIssueKind::UnsupportedVersion,
+        GlogError::Truncated { .. } => GlogIssueKind::PartialLastRecord,
+        GlogError::InvalidLength { .. } | GlogError::Overflow => GlogIssueKind::InvalidLength,
+        GlogError::InvalidId { .. } => GlogIssueKind::InvalidId,
+        GlogError::DuplicateId { .. } => GlogIssueKind::DuplicateId,
+        GlogError::NonMonotonicId { .. } => GlogIssueKind::NonMonotonicId,
+        GlogError::CrcMismatch { .. } => GlogIssueKind::CrcMismatch,
+        GlogError::InvalidIndex { .. } => GlogIssueKind::IndexCorrupt,
+        GlogError::InvalidArgument(_) | GlogError::Io(_) => GlogIssueKind::InvalidMagic,
     }
 }
 
-fn classify_file_error(error: &GardeLogError) -> GardeLogIssueKind {
+fn classify_file_error(error: &GlogError) -> GlogIssueKind {
     match error {
-        GardeLogError::InvalidIndex { .. } => GardeLogIssueKind::IndexCorrupt,
+        GlogError::InvalidIndex { .. } => GlogIssueKind::IndexCorrupt,
         _ => classify_log_error(error),
     }
 }
 
-fn validate_header(file: &mut File, expected_magic: [u8; 4]) -> Result<(), GardeLogError> {
+fn validate_header(file: &mut File, expected_magic: [u8; 4]) -> Result<(), GlogError> {
     file.seek(SeekFrom::Start(0))?;
     let mut header = [0_u8; HEADER_BYTES as usize];
     file.read_exact(&mut header).map_err(|error| {
         if error.kind() == std::io::ErrorKind::UnexpectedEof {
-            GardeLogError::HeaderTruncated
+            GlogError::HeaderTruncated
         } else {
-            GardeLogError::Io(error)
+            GlogError::Io(error)
         }
     })?;
     if header[0..4] != expected_magic {
-        return Err(GardeLogError::BadMagic);
+        return Err(GlogError::BadMagic);
     }
-    let version = i32::from_be_bytes(
-        header[4..8]
-            .try_into()
-            .map_err(|_| GardeLogError::Overflow)?,
-    );
+    let version = i32::from_be_bytes(header[4..8].try_into().map_err(|_| GlogError::Overflow)?);
     if version != 1 {
-        return Err(GardeLogError::UnsupportedVersion(version));
+        return Err(GlogError::UnsupportedVersion(version));
     }
     Ok(())
 }
@@ -513,9 +485,9 @@ fn read_record_at(
     file: &mut File,
     offset: u64,
     file_size: u64,
-) -> Result<(GardeLogRecord, GardeLogRecordMeta), GardeLogError> {
+) -> Result<(GlogRecord, GlogRecordMeta), GlogError> {
     if offset < HEADER_BYTES || offset > file_size {
-        return Err(GardeLogError::InvalidLength { offset, length: 0 });
+        return Err(GlogError::InvalidLength { offset, length: 0 });
     }
     file.seek(SeekFrom::Start(offset))?;
     let mut length_bytes = [0_u8; 4];
@@ -523,57 +495,42 @@ fn read_record_at(
         .map_err(|error| map_truncated(error, offset))?;
     let stored_length = i32::from_be_bytes(length_bytes);
     if stored_length < MIN_STORED_RECORD_BYTES {
-        return Err(GardeLogError::InvalidLength {
+        return Err(GlogError::InvalidLength {
             offset,
             length: i64::from(stored_length),
         });
     }
-    let stored_usize = usize::try_from(stored_length).map_err(|_| GardeLogError::Overflow)?;
+    let stored_usize = usize::try_from(stored_length).map_err(|_| GlogError::Overflow)?;
     if stored_usize > MAX_PAYLOAD_BYTES + MIN_STORED_RECORD_BYTES as usize {
-        return Err(GardeLogError::InvalidLength {
+        return Err(GlogError::InvalidLength {
             offset,
             length: i64::from(stored_length),
         });
     }
-    let total = u64::try_from(stored_usize.checked_add(4).ok_or(GardeLogError::Overflow)?)
-        .map_err(|_| GardeLogError::Overflow)?;
-    if offset.checked_add(total).ok_or(GardeLogError::Overflow)? > file_size {
-        return Err(GardeLogError::Truncated { offset });
+    let total = u64::try_from(stored_usize.checked_add(4).ok_or(GlogError::Overflow)?)
+        .map_err(|_| GlogError::Overflow)?;
+    if offset.checked_add(total).ok_or(GlogError::Overflow)? > file_size {
+        return Err(GlogError::Truncated { offset });
     }
     let mut body = vec![0_u8; stored_usize];
     file.read_exact(&mut body)
         .map_err(|error| map_truncated(error, offset + 4))?;
-    let id = i64::from_be_bytes(body[0..8].try_into().map_err(|_| GardeLogError::Overflow)?);
+    let id = i64::from_be_bytes(body[0..8].try_into().map_err(|_| GlogError::Overflow)?);
     if id <= 0 {
-        return Err(GardeLogError::InvalidId { offset, id });
+        return Err(GlogError::InvalidId { offset, id });
     }
-    let timestamp_millis = i64::from_be_bytes(
-        body[8..16]
-            .try_into()
-            .map_err(|_| GardeLogError::Overflow)?,
-    );
-    let record_type = i32::from_be_bytes(
-        body[16..20]
-            .try_into()
-            .map_err(|_| GardeLogError::Overflow)?,
-    );
-    let flags = i32::from_be_bytes(
-        body[20..24]
-            .try_into()
-            .map_err(|_| GardeLogError::Overflow)?,
-    );
-    let payload_length = i32::from_be_bytes(
-        body[24..28]
-            .try_into()
-            .map_err(|_| GardeLogError::Overflow)?,
-    );
-    let payload_usize =
-        usize::try_from(payload_length).map_err(|_| GardeLogError::InvalidLength {
-            offset,
-            length: i64::from(payload_length),
-        })?;
+    let timestamp_millis =
+        i64::from_be_bytes(body[8..16].try_into().map_err(|_| GlogError::Overflow)?);
+    let record_type = i32::from_be_bytes(body[16..20].try_into().map_err(|_| GlogError::Overflow)?);
+    let flags = i32::from_be_bytes(body[20..24].try_into().map_err(|_| GlogError::Overflow)?);
+    let payload_length =
+        i32::from_be_bytes(body[24..28].try_into().map_err(|_| GlogError::Overflow)?);
+    let payload_usize = usize::try_from(payload_length).map_err(|_| GlogError::InvalidLength {
+        offset,
+        length: i64::from(payload_length),
+    })?;
     if payload_usize > MAX_PAYLOAD_BYTES || stored_usize != payload_usize + 32 {
-        return Err(GardeLogError::InvalidLength {
+        return Err(GlogError::InvalidLength {
             offset,
             length: i64::from(payload_length),
         });
@@ -581,34 +538,34 @@ fn read_record_at(
     let checksum = u32::from_be_bytes(
         body[stored_usize - 4..stored_usize]
             .try_into()
-            .map_err(|_| GardeLogError::Overflow)?,
+            .map_err(|_| GlogError::Overflow)?,
     );
     if crc32(&body[..stored_usize - 4]) != checksum {
-        return Err(GardeLogError::CrcMismatch { offset });
+        return Err(GlogError::CrcMismatch { offset });
     }
-    let record = GardeLogRecord {
+    let record = GlogRecord {
         id,
         timestamp_millis,
         record_type,
         flags,
         payload: body[28..28 + payload_usize].to_vec(),
     };
-    let meta = GardeLogRecordMeta {
+    let meta = GlogRecordMeta {
         id,
         timestamp_millis,
         record_type,
         flags,
         offset,
-        length: u32::try_from(total).map_err(|_| GardeLogError::Overflow)?,
+        length: u32::try_from(total).map_err(|_| GlogError::Overflow)?,
     };
     Ok((record, meta))
 }
 
-fn map_truncated(error: std::io::Error, offset: u64) -> GardeLogError {
+fn map_truncated(error: std::io::Error, offset: u64) -> GlogError {
     if error.kind() == std::io::ErrorKind::UnexpectedEof {
-        GardeLogError::Truncated { offset }
+        GlogError::Truncated { offset }
     } else {
-        GardeLogError::Io(error)
+        GlogError::Io(error)
     }
 }
 

@@ -14,17 +14,17 @@
 
 ## Registry and selection
 
-`GardeLogBackendProvider` is the ServiceLoader SPI for installed backend bridge
-modules. Each provider owns one concrete `GardeLogBackendMode`, exposes a
-`GardeLogBackendDescriptor`, and opens only that implementation. The descriptor
+`GlogBackendProvider` is the ServiceLoader SPI for installed backend bridge
+modules. Each provider owns one concrete `GlogBackendMode`, exposes a
+`GlogBackendDescriptor`, and opens only that implementation. The descriptor
 reports `info.available` separately from the `READ`, `APPEND`, `VERIFY`, and
 `REPAIR` capability profile. An unavailable descriptor may document the
 intended profile, but it cannot be opened until an actual provider is installed.
 Capabilities are enforced, not informational: read-only `LogStoreOptions`
 require `READ` and `VERIFY`, while writable options require all four.
 
-Import `ru.garde.logstore.jvm.backend.GardeLogBackendSelector` and call `select` when choosing anything other than the
-ordinary JVM default. The returned `GardeLogBackendSelection` records
+Import `ru.glog.jvm.backend.GlogBackendSelector` and call `select` when choosing anything other than the
+ordinary JVM default. The returned `GlogBackendSelection` records
 `requestedMode`, `selectedMode` after resolving `AUTO`, the actually opened
 `resolvedMode`, `requiredCapabilities`, `usedFallback`, and `fallbackReason`.
 `select` can therefore expose an allowed JVM fallback; pass
@@ -35,13 +35,13 @@ The compatibility `open` method returns only the backend, so its
 but callers that permit fallback should prefer `select` so the reason is not
 discarded. In either API, fallback is limited to an unavailable descriptor,
 missing required capabilities, or a provider throwing the typed
-`GardeLogBackendUnavailableException`. I/O, corruption, lock, permission,
+`GlogBackendUnavailableException`. I/O, corruption, lock, permission,
 configuration, and all other operational failures propagate unchanged.
 
 Provider discovery is defensive: inspecting the registry must not eagerly load
 optional native libraries. Duplicate providers for one mode throw
-`GardeLogBackendProviderConflictException` even if fallback is enabled. Broken
-service configuration and an invalid `gardelogstore.backend` value are likewise
+`GlogBackendProviderConflictException` even if fallback is enabled. Broken
+service configuration and an invalid `glog.backend` value are likewise
 propagated instead of silently using JVM. Ordinary JVM use does not load a
 native reader.
 
@@ -53,7 +53,7 @@ readers, not installed JVM bridges. They and the JVM suite consume the same
 reject missing or unregistered fixture directories.
 
 Minecraft provides payload schemas, validation/migration helpers, and
-`MinecraftLogAdapter` over an already opened `GardeLogStore`. It has no game or
+`MinecraftLogAdapter` over an already opened `Glog`. It has no game or
 server dependency and is intentionally unavailable as a selectable runtime
 backend. The SQL module similarly brings no JDBC driver.
 

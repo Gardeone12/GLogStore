@@ -1,5 +1,5 @@
 module smoke.factories {
-    requires ru.garde.logstore.api;
+    requires ru.glog.api;
     requires kotlin.stdlib;
-    provides ru.garde.logstore.GardeLogStoreProvider with smoke.Factories.First, smoke.Factories.Second;
+    provides ru.glog.GlogProvider with smoke.Factories.First, smoke.Factories.Second;
 }

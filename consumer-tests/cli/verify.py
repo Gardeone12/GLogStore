@@ -9,7 +9,7 @@ import zipfile
 archive, temporary, fixtures = map(Path, sys.argv[1:])
 with zipfile.ZipFile(archive) as distribution:
     distribution.extractall(temporary)
-name = "glogstore.bat" if os.name == "nt" else "glogstore"
+name = "glog.bat" if os.name == "nt" else "glog"
 launcher, = temporary.glob(f"*/bin/{name}")
 launcher.chmod(0o755)
 for fixture, expected in (("basic", 0), ("corrupted", 3), ("missing", 1)):

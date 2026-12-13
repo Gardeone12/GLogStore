@@ -1,0 +1,74 @@
+public final class ru/glog/viewer/Direction : java/lang/Enum {
+	public static final field BACKWARD Lru/glog/viewer/Direction;
+	public static final field FORWARD Lru/glog/viewer/Direction;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lru/glog/viewer/Direction;
+	public static fun values ()[Lru/glog/viewer/Direction;
+}
+
+public abstract interface class ru/glog/viewer/LogTextDecoder {
+	public abstract fun decode (Lru/glog/core/LogRecord;)Ljava/lang/String;
+}
+
+public final class ru/glog/viewer/LogViewerPage {
+	public fun <init> (Lru/glog/viewer/LogViewerQuery;Ljava/util/List;ZLjava/lang/Long;)V
+	public final fun component1 ()Lru/glog/viewer/LogViewerQuery;
+	public final fun component2 ()Ljava/util/List;
+	public final fun component3 ()Z
+	public final fun component4 ()Ljava/lang/Long;
+	public final fun copy (Lru/glog/viewer/LogViewerQuery;Ljava/util/List;ZLjava/lang/Long;)Lru/glog/viewer/LogViewerPage;
+	public static synthetic fun copy$default (Lru/glog/viewer/LogViewerPage;Lru/glog/viewer/LogViewerQuery;Ljava/util/List;ZLjava/lang/Long;ILjava/lang/Object;)Lru/glog/viewer/LogViewerPage;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getHasMore ()Z
+	public final fun getNextStartId ()Ljava/lang/Long;
+	public final fun getQuery ()Lru/glog/viewer/LogViewerQuery;
+	public final fun getRecords ()Ljava/util/List;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class ru/glog/viewer/LogViewerQuery {
+	public fun <init> ()V
+	public fun <init> (JILru/glog/viewer/Direction;Ljava/util/Set;Ljava/lang/String;Ljava/lang/Long;Ljava/lang/Long;Ljava/lang/Long;IILru/glog/viewer/LogTextDecoder;Lkotlin/jvm/functions/Function0;)V
+	public synthetic fun <init> (JILru/glog/viewer/Direction;Ljava/util/Set;Ljava/lang/String;Ljava/lang/Long;Ljava/lang/Long;Ljava/lang/Long;IILru/glog/viewer/LogTextDecoder;Lkotlin/jvm/functions/Function0;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()J
+	public final fun component10 ()I
+	public final fun component11 ()Lru/glog/viewer/LogTextDecoder;
+	public final fun component12 ()Lkotlin/jvm/functions/Function0;
+	public final fun component2 ()I
+	public final fun component3 ()Lru/glog/viewer/Direction;
+	public final fun component4 ()Ljava/util/Set;
+	public final fun component5 ()Ljava/lang/String;
+	public final fun component6 ()Ljava/lang/Long;
+	public final fun component7 ()Ljava/lang/Long;
+	public final fun component8 ()Ljava/lang/Long;
+	public final fun component9 ()I
+	public final fun copy (JILru/glog/viewer/Direction;Ljava/util/Set;Ljava/lang/String;Ljava/lang/Long;Ljava/lang/Long;Ljava/lang/Long;IILru/glog/viewer/LogTextDecoder;Lkotlin/jvm/functions/Function0;)Lru/glog/viewer/LogViewerQuery;
+	public static synthetic fun copy$default (Lru/glog/viewer/LogViewerQuery;JILru/glog/viewer/Direction;Ljava/util/Set;Ljava/lang/String;Ljava/lang/Long;Ljava/lang/Long;Ljava/lang/Long;IILru/glog/viewer/LogTextDecoder;Lkotlin/jvm/functions/Function0;ILjava/lang/Object;)Lru/glog/viewer/LogViewerQuery;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getDirection ()Lru/glog/viewer/Direction;
+	public final fun getExcludedFlags ()I
+	public final fun getLimit ()I
+	public final fun getMaxId ()Ljava/lang/Long;
+	public final fun getMaxTimestampMillis ()Ljava/lang/Long;
+	public final fun getMinTimestampMillis ()Ljava/lang/Long;
+	public final fun getRequiredFlags ()I
+	public final fun getStartId ()J
+	public final fun getTextContains ()Ljava/lang/String;
+	public final fun getTextDecoder ()Lru/glog/viewer/LogTextDecoder;
+	public final fun getTypeFilter ()Ljava/util/Set;
+	public fun hashCode ()I
+	public final fun isCancelled ()Lkotlin/jvm/functions/Function0;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class ru/glog/viewer/LogViewerService {
+	public fun <init> (Lru/glog/Glog;)V
+	public final fun page (Lru/glog/viewer/LogViewerQuery;)Lru/glog/viewer/LogViewerPage;
+}
+
+public final class ru/glog/viewer/Utf8LogTextDecoder : ru/glog/viewer/LogTextDecoder {
+	public static final field INSTANCE Lru/glog/viewer/Utf8LogTextDecoder;
+	public fun decode (Lru/glog/core/LogRecord;)Ljava/lang/String;
+}
+

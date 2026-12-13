@@ -40,11 +40,11 @@ def cmake_build(source, build, *options, test=False):
 
 
 def cli_archive(prebuilt):
-    filename = f"glogstore-cli-{VERSION}.zip"
+    filename = f"glog-cli-{VERSION}.zip"
     if prebuilt:
         return OUT / "cli" / filename
     properties = subprocess.check_output(
-        [str(WRAPPER), "-q", ":garde-log-cli:properties", "--property", "buildDir"], cwd=ROOT, text=True,
+        [str(WRAPPER), "-q", ":glog-cli:properties", "--property", "buildDir"], cwd=ROOT, text=True,
     )
     build = next(line.split(": ", 1)[1] for line in properties.splitlines() if line.startswith("buildDir: "))
     return Path(build) / "distributions" / filename
@@ -55,10 +55,10 @@ def native(prebuilt):
     prefix = OUT / "native"
     if not prebuilt:
         build = OUT / "cmake-package"
-        cmake_build(ROOT, build, "-DGLOGSTORE_BUILD_TESTS=OFF", "-DGLOGSTORE_BUILD_TOOLS=OFF", "-DBUILD_SHARED_LIBS=OFF")
+        cmake_build(ROOT, build, "-DGLOG_BUILD_TESTS=OFF", "-DGLOG_BUILD_TOOLS=OFF", "-DBUILD_SHARED_LIBS=OFF")
         run("cmake", "--install", build, "--config", "Release", "--prefix", prefix)
     vector = f"-DVECTOR_DIR={FIXTURE.as_posix()}"
-    cmake_build(source, OUT / "cmake-fetch", vector, f"-DGLOGSTORE_SOURCE={ROOT.as_posix()}", test=True)
+    cmake_build(source, OUT / "cmake-fetch", vector, f"-DGLOG_SOURCE={ROOT.as_posix()}", test=True)
     options = [vector, f"-DCMAKE_PREFIX_PATH={prefix.as_posix()}"]
     if sys.platform.startswith("linux"):
         options.append("-DCHECK_PKG_CONFIG=ON")
@@ -68,7 +68,7 @@ def native(prebuilt):
 def dotnet(prebuilt, tmp, env):
     feed = OUT / "nuget"
     if not prebuilt:
-        for package in ("GardeLogStore.Core", "GardeLogStore.Tools"):
+        for package in ("Glog.Core", "Glog.Tools"):
             run("dotnet", "pack", ROOT / "dotnet" / package, "-c", "Release", "-o", feed)
     source = SUITE / "dotnet"
     config = source / "nuget.config"
@@ -76,15 +76,15 @@ def dotnet(prebuilt, tmp, env):
     run("dotnet", "restore", source, "--configfile", config, env=env)
     run("dotnet", "run", "--project", source, "--no-restore", "--", FIXTURE, env=env)
     tool_dir = tmp / "tools"
-    run("dotnet", "tool", "install", "GardeLogStore.Tools", "--version", VERSION,
+    run("dotnet", "tool", "install", "Glog.Tools", "--version", VERSION,
         "--tool-path", tool_dir, "--configfile", config, env=env)
-    tool = tool_dir / ("glogstore-dotnet.exe" if os.name == "nt" else "glogstore-dotnet")
+    tool = tool_dir / ("glog-dotnet.exe" if os.name == "nt" else "glog-dotnet")
     run(tool, "--help", env=env)
     run(tool, "verify", FIXTURE, "store", env=env)
 
 
 def smoke(name, prebuilt, tmp):
-    env = dict(os.environ, GLOGSTORE_TEST_DIR=str(tmp))
+    env = dict(os.environ, GLOG_TEST_DIR=str(tmp))
     project = SUITE / name
     version = f"-PglogVersion={VERSION}"
     if name == "gradle-kotlin":
@@ -100,7 +100,7 @@ def smoke(name, prebuilt, tmp):
     elif name == "cargo":
         manifest = project / "Cargo.toml"
         if prebuilt:
-            crate = OUT / "rust" / f"gardelogstore-{VERSION}"
+            crate = OUT / "rust" / f"glog-core-{VERSION}"
             text = manifest.read_text().replace('"../../native/rust-core"', json.dumps(crate.as_posix()))
             manifest = tmp / "Cargo.toml"
             manifest.write_text(text, encoding="utf-8")
@@ -131,7 +131,7 @@ def main():
     if not args.prebuilt and any(name in selected for name in ("gradle-kotlin", "shadow-relocated", "maven", "cli")):
         tasks = ["publishToMavenLocal"]
         if "cli" in selected:
-            tasks.append(":garde-log-cli:distZip")
+            tasks.append(":glog-cli:distZip")
         gradle(*tasks)
     for name in selected:
         with tempfile.TemporaryDirectory(prefix=f"glog-{name}-") as tmp:

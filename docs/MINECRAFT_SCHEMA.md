@@ -1,12 +1,12 @@
 # Minecraft Schema
 
-`ru.garde.logstore.minecraft` is a schema-only package for Minecraft-oriented log
+`ru.glog.minecraft` is a schema-only package for Minecraft-oriented log
 payloads. It is still part of a general Kotlin/JVM library.
 
 The package has no Minecraft, Fabric, Paper, Bukkit, Adventure, or Sponge
 runtime dependency. It does not receive or convert live game `Text` objects.
 A mod, plugin, or application should convert game components externally into
-plain text and JSON strings, then pass those values to GardeLogStore.
+plain text and JSON strings, then pass those values to Glog.
 
 ## Schema Versions
 
@@ -153,5 +153,5 @@ val payload = MinecraftLogPayloads.incomingChat(
 ```
 
 The examples assume `fullComponentJson` and `messageAreaJson` are produced by the
-calling mod or plugin. GardeLogStore stores those strings but does not know how
+calling mod or plugin. Glog stores those strings but does not know how
 to extract them from live game objects.

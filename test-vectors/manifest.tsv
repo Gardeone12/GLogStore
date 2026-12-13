@@ -1,4 +1,4 @@
-# GardeLogStore shared format-v1 fixture manifest.
+# Glog shared format-v1 fixture manifest.
 # Columns are TAB-separated: directory, valid, expectedError.
 # directory must match [a-z0-9][a-z0-9-]* and is relative to this directory.
 # valid is exactly true or false.

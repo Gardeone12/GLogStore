@@ -35,7 +35,7 @@ def main():
         catalog = ROOT / "jbang-catalog.json"
         if catalog.exists() and not version.endswith("-dev"):
             data = json.loads(catalog.read_text(encoding="utf-8"))
-            alias = data["aliases"]["glogstore"]
+            alias = data["aliases"]["glog"]
             coordinate = alias["script-ref"].rsplit(":", 1)[0] + ":" + version
             if alias["script-ref"] != coordinate:
                 alias["script-ref"] = coordinate

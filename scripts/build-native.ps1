@@ -7,7 +7,7 @@ param(
 $ErrorActionPreference = "Stop"
 $projectRoot = Split-Path -Parent $PSScriptRoot
 $temporaryBase = [System.IO.Path]::GetFullPath([System.IO.Path]::GetTempPath())
-$workRoot = Join-Path $temporaryBase ("gardelogstore-native-{0}-{1}" -f $PID, [guid]::NewGuid().ToString("N"))
+$workRoot = Join-Path $temporaryBase ("glog-native-{0}-{1}" -f $PID, [guid]::NewGuid().ToString("N"))
 $sourceRoot = Join-Path $workRoot "source"
 
 function Invoke-Checked([string]$Description, [scriptblock]$Command) {
@@ -91,7 +91,7 @@ try {
     } elseif (Test-Path -LiteralPath $workRoot) {
         $resolvedWorkRoot = [System.IO.Path]::GetFullPath($workRoot)
         if (!$resolvedWorkRoot.StartsWith($temporaryBase, [System.StringComparison]::OrdinalIgnoreCase) -or
-            !(Split-Path -Leaf $resolvedWorkRoot).StartsWith("gardelogstore-native-")) {
+            !(Split-Path -Leaf $resolvedWorkRoot).StartsWith("glog-native-")) {
             throw "Refusing to remove unexpected temporary path: $resolvedWorkRoot"
         }
         Remove-Item -LiteralPath $resolvedWorkRoot -Recurse -Force

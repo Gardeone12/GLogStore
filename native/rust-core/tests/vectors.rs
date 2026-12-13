@@ -1,6 +1,4 @@
-use gardelogstore::{
-    read_index, verify, verify_file, GardeLogIssueKind, GardeLogReader, GardeLogRecord,
-};
+use glog::{read_index, verify, verify_file, GlogIssueKind, GlogReader, GlogRecord};
 use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Barrier};
@@ -9,7 +7,7 @@ use std::thread;
 struct ExpectedVector {
     valid: bool,
     expected_error: Option<String>,
-    records: Vec<GardeLogRecord>,
+    records: Vec<GlogRecord>,
 }
 
 struct ManifestEntry {
@@ -155,7 +153,7 @@ fn expected(name: &str) -> ExpectedVector {
             .strip_prefix(",\"payloadBase64\":\"")
             .expect("payloadBase64");
         let payload_end = tail.find('"').expect("payload quote");
-        records.push(GardeLogRecord {
+        records.push(GlogRecord {
             id,
             timestamp_millis,
             record_type: i32::try_from(record_type).expect("type range"),
@@ -183,9 +181,9 @@ fn all_shared_vectors_match_expected_json() {
         let verification = verify(vectors(name, "store.glog"), vectors(name, "store.gidx"));
         assert_eq!(verification.ok, expected.valid, "{name}");
         if expected.valid {
-            assert_eq!(verification.issue_kind, GardeLogIssueKind::None, "{name}");
-            let reader = GardeLogReader::open(vectors(name, "store.glog")).expect("valid GLOG");
-            let actual: Vec<GardeLogRecord> = reader
+            assert_eq!(verification.issue_kind, GlogIssueKind::None, "{name}");
+            let reader = GlogReader::open(vectors(name, "store.glog")).expect("valid GLOG");
+            let actual: Vec<GlogRecord> = reader
                 .iter()
                 .expect("iterator")
                 .collect::<Result<_, _>>()
@@ -215,7 +213,7 @@ fn all_shared_vectors_match_expected_json() {
 
 #[test]
 fn parses_basic_shared_vector() {
-    let reader = GardeLogReader::open(vectors("basic", "store.glog")).expect("parse basic GLOG");
+    let reader = GlogReader::open(vectors("basic", "store.glog")).expect("parse basic GLOG");
     let records = reader.read_range(1, 10).expect("read records");
     assert_eq!(records.len(), 2);
     assert_eq!(records[0].payload, b"hello");
@@ -233,7 +231,7 @@ fn parses_basic_shared_vector() {
 fn rejects_corrupt_shared_vectors() {
     for name in ["corrupted", "partial-tail", "invalid-crc", "invalid-length"] {
         assert!(
-            GardeLogReader::open(vectors(name, "store.glog")).is_err(),
+            GlogReader::open(vectors(name, "store.glog")).is_err(),
             "{name}"
         );
     }
@@ -248,7 +246,7 @@ fn rejects_corrupt_shared_vectors() {
 
 #[test]
 fn reads_sparse_ids_and_iterator() {
-    let reader = GardeLogReader::open(vectors("sparse-ids", "store.glog")).expect("parse sparse");
+    let reader = GlogReader::open(vectors("sparse-ids", "store.glog")).expect("parse sparse");
     assert!(reader.read_by_id(2).expect("lookup").is_none());
     assert_eq!(
         reader.read_by_id(10).expect("lookup").expect("record").id,
@@ -268,7 +266,7 @@ fn parallel_lookup_range_tail_and_iteration_are_consistent() {
     const ITERATIONS: usize = 250;
 
     let reader =
-        Arc::new(GardeLogReader::open(vectors("basic", "store.glog")).expect("parse basic GLOG"));
+        Arc::new(GlogReader::open(vectors("basic", "store.glog")).expect("parse basic GLOG"));
     let barrier = Arc::new(Barrier::new(WORKERS));
     let workers: Vec<_> = (0..WORKERS)
         .map(|_| {
@@ -331,7 +329,7 @@ fn verify_file_counts_gidx_entries_only() {
 fn arbitrary_mutations_never_panic() {
     let original = std::fs::read(vectors("basic", "store.glog")).expect("read vector");
     let path = std::env::temp_dir().join(format!(
-        "gardelogstore-rust-property-{}-{}.glog",
+        "glog-rust-property-{}-{}.glog",
         std::process::id(),
         original.len()
     ));
@@ -344,7 +342,7 @@ fn arbitrary_mutations_never_panic() {
         let position = (state as usize) % mutated.len();
         mutated[position] ^= (iteration as u8).wrapping_add(1);
         std::fs::write(&path, mutated).expect("write mutation");
-        let outcome = std::panic::catch_unwind(|| GardeLogReader::open(&path));
+        let outcome = std::panic::catch_unwind(|| GlogReader::open(&path));
         assert!(outcome.is_ok(), "parser panicked for mutation {iteration}");
     }
     let _ = std::fs::remove_file(path);

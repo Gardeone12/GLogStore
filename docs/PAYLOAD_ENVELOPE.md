@@ -1,7 +1,7 @@
 # Payload Envelope
 
 The payload envelope is a small optional wrapper for bytes stored inside a
-GardeLogStore record payload. It exists so future compression and encryption
+Glog record payload. It exists so future compression and encryption
 layers can share a predictable payload-level container.
 
 It does not change the outer `.glog` record format and does not change `.gidx`.
@@ -26,7 +26,7 @@ fails with an argument error.
 ## Compression
 
 Compression is opt-in. `PayloadCompression.encodeCompressed(payload, codec)`
-returns envelope bytes that can be passed to `GardeLogStore.append` as the
+returns envelope bytes that can be passed to `Glog.append` as the
 payload. `PayloadCompression.decodeCompressed(payload)` returns raw bytes when
 the payload is not an envelope.
 

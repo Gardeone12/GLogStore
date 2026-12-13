@@ -1,0 +1,108 @@
+public final class ru/glog/export/GlogExporter {
+	public static final field INSTANCE Lru/glog/export/GlogExporter;
+	public final fun exportJsonLines (Lru/glog/Glog;Ljava/nio/file/Path;Lru/glog/export/LogExportRange;Lru/glog/export/LogExportOptions;)Lru/glog/export/LogExportResult;
+	public static synthetic fun exportJsonLines$default (Lru/glog/export/GlogExporter;Lru/glog/Glog;Ljava/nio/file/Path;Lru/glog/export/LogExportRange;Lru/glog/export/LogExportOptions;ILjava/lang/Object;)Lru/glog/export/LogExportResult;
+	public final fun exportText (Lru/glog/Glog;Ljava/nio/file/Path;Lru/glog/export/LogExportRange;Lru/glog/export/LogExportOptions;)Lru/glog/export/LogExportResult;
+	public static synthetic fun exportText$default (Lru/glog/export/GlogExporter;Lru/glog/Glog;Ljava/nio/file/Path;Lru/glog/export/LogExportRange;Lru/glog/export/LogExportOptions;ILjava/lang/Object;)Lru/glog/export/LogExportResult;
+}
+
+public final class ru/glog/export/LogExportOptions {
+	public fun <init> ()V
+	public fun <init> (Ljava/nio/charset/Charset;IZZZZZLkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function0;)V
+	public synthetic fun <init> (Ljava/nio/charset/Charset;IZZZZZLkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function0;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/nio/charset/Charset;
+	public final fun component2 ()I
+	public final fun component3 ()Z
+	public final fun component4 ()Z
+	public final fun component5 ()Z
+	public final fun component6 ()Z
+	public final fun component7 ()Z
+	public final fun component8 ()Lkotlin/jvm/functions/Function1;
+	public final fun component9 ()Lkotlin/jvm/functions/Function0;
+	public final fun copy (Ljava/nio/charset/Charset;IZZZZZLkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function0;)Lru/glog/export/LogExportOptions;
+	public static synthetic fun copy$default (Lru/glog/export/LogExportOptions;Ljava/nio/charset/Charset;IZZZZZLkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function0;ILjava/lang/Object;)Lru/glog/export/LogExportOptions;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getBatchSize ()I
+	public final fun getCharset ()Ljava/nio/charset/Charset;
+	public final fun getCreateParentDirectories ()Z
+	public final fun getIncludePayloadBase64 ()Z
+	public final fun getIncludePayloadText ()Z
+	public final fun getKeepPartialOnFailure ()Z
+	public final fun getOverwrite ()Z
+	public final fun getProgress ()Lkotlin/jvm/functions/Function1;
+	public fun hashCode ()I
+	public final fun isCancelled ()Lkotlin/jvm/functions/Function0;
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class ru/glog/export/LogExportRange {
+}
+
+public final class ru/glog/export/LogExportRange$AfterId : ru/glog/export/LogExportRange {
+	public fun <init> (J)V
+	public final fun component1 ()J
+	public final fun copy (J)Lru/glog/export/LogExportRange$AfterId;
+	public static synthetic fun copy$default (Lru/glog/export/LogExportRange$AfterId;JILjava/lang/Object;)Lru/glog/export/LogExportRange$AfterId;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getId ()J
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class ru/glog/export/LogExportRange$All : ru/glog/export/LogExportRange {
+	public static final field INSTANCE Lru/glog/export/LogExportRange$All;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class ru/glog/export/LogExportRange$BeforeId : ru/glog/export/LogExportRange {
+	public fun <init> (JI)V
+	public final fun component1 ()J
+	public final fun component2 ()I
+	public final fun copy (JI)Lru/glog/export/LogExportRange$BeforeId;
+	public static synthetic fun copy$default (Lru/glog/export/LogExportRange$BeforeId;JIILjava/lang/Object;)Lru/glog/export/LogExportRange$BeforeId;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getId ()J
+	public final fun getLimit ()I
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class ru/glog/export/LogExportRange$FromId : ru/glog/export/LogExportRange {
+	public fun <init> (J)V
+	public final fun component1 ()J
+	public final fun copy (J)Lru/glog/export/LogExportRange$FromId;
+	public static synthetic fun copy$default (Lru/glog/export/LogExportRange$FromId;JILjava/lang/Object;)Lru/glog/export/LogExportRange$FromId;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getStartId ()J
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class ru/glog/export/LogExportRange$Last : ru/glog/export/LogExportRange {
+	public fun <init> (I)V
+	public final fun component1 ()I
+	public final fun copy (I)Lru/glog/export/LogExportRange$Last;
+	public static synthetic fun copy$default (Lru/glog/export/LogExportRange$Last;IILjava/lang/Object;)Lru/glog/export/LogExportRange$Last;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getLimit ()I
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class ru/glog/export/LogExportResult {
+	public fun <init> (IJLjava/nio/file/Path;)V
+	public final fun component1 ()I
+	public final fun component2 ()J
+	public final fun component3 ()Ljava/nio/file/Path;
+	public final fun copy (IJLjava/nio/file/Path;)Lru/glog/export/LogExportResult;
+	public static synthetic fun copy$default (Lru/glog/export/LogExportResult;IJLjava/nio/file/Path;ILjava/lang/Object;)Lru/glog/export/LogExportResult;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getBytesWritten ()J
+	public final fun getRecordsExported ()I
+	public final fun getTarget ()Ljava/nio/file/Path;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+

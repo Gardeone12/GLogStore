@@ -6,10 +6,10 @@ selection policy, and the opened backend itself.
 
 ## Provider and descriptor
 
-An installed JVM bridge implements `GardeLogBackendProvider` and registers it
+An installed JVM bridge implements `GlogBackendProvider` and registers it
 through `ServiceLoader`. A provider owns exactly one concrete
-`GardeLogBackendMode`; `AUTO` is selection policy and is never a provider mode.
-Its `GardeLogBackendDescriptor` reports backend information and a capability
+`GlogBackendMode`; `AUTO` is selection policy and is never a provider mode.
+Its `GlogBackendDescriptor` reports backend information and a capability
 set. Provider construction and descriptor access must not eagerly load an
 optional native library or make ordinary JVM startup fail.
 
@@ -38,8 +38,8 @@ backend contract when `READ` is available.
 ## Selection and fallback
 
 Providers open only themselves and never perform implicit fallback.
-`GardeLogBackendSelector.select` owns fallback policy and returns an explicit
-`GardeLogBackendSelection` containing:
+`GlogBackendSelector.select` owns fallback policy and returns an explicit
+`GlogBackendSelection` containing:
 
 - `requestedMode`;
 - `selectedMode`, the concrete mode after resolving `AUTO` and before fallback;
@@ -48,21 +48,21 @@ Providers open only themselves and never perform implicit fallback.
 - the opened `backend`;
 - `usedFallback` and a human-readable `fallbackReason`.
 
-`GardeLogBackendSelector.open`, which returns only `GardeLogBackend`, defaults
+`GlogBackendSelector.open`, which returns only `GlogBackend`, defaults
 `fallbackToJvm` to `false`. Fallback through that method therefore requires an
 explicit opt-in. `select` is the preferred API when fallback is permitted,
 because it preserves the full decision and reason; callers can still pass
 `fallbackToJvm=false` to require the selected implementation.
 
 Fallback eligibility is narrow. A missing/unavailable descriptor, missing
-required capabilities, or `GardeLogBackendUnavailableException` from runtime
+required capabilities, or `GlogBackendUnavailableException` from runtime
 provider probing may fall back when policy permits. Providers must preserve the
 original exception for I/O, corruption, file locking, permission, invalid
 configuration, and all other operational failures; the selector must propagate
 those failures and must not open a JVM store in response.
 
 More than one provider for the same concrete mode is a configuration error and
-must throw `GardeLogBackendProviderConflictException`, regardless of fallback
+must throw `GlogBackendProviderConflictException`, regardless of fallback
 policy. Invalid configured modes and broken ServiceLoader providers likewise
 propagate instead of being silently discarded. The compatibility selector
 method is not suitable when the caller must audit an explicitly enabled

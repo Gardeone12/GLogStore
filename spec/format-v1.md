@@ -1,4 +1,4 @@
-# GardeLogStore binary format v1
+# Glog binary format v1
 
 This document records the format currently produced by the Kotlin/JVM
 reference implementation. All integers are signed, big-endian values unless

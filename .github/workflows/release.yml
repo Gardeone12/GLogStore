@@ -62,7 +62,7 @@ jobs:
             17
             21
       - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
-      - run: ./gradlew "-Dmaven.repo.local=$PWD/out/maven" publishToMavenLocal :garde-log-cli:distZip :garde-log-cli:distTar
+      - run: ./gradlew "-Dmaven.repo.local=$PWD/out/maven" publishToMavenLocal :glog-cli:distZip :glog-cli:distTar
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: maven-repository
@@ -71,7 +71,7 @@ jobs:
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: release-cli
-          path: modules/garde-log-cli/build/distributions/
+          path: modules/glog-cli/build/distributions/
           if-no-files-found: error
 
   build-native:
@@ -98,7 +98,7 @@ jobs:
           PLATFORM: ${{ matrix.platform }}
         run: |
           version=$(tr -d '\r\n' < VERSION)
-          archive="gardelogstore-native-$version-$PLATFORM"
+          archive="glog-native-$version-$PLATFORM"
           for kind in static shared; do
             shared=OFF
             if [[ "$kind" == shared ]]; then shared=ON; fi
@@ -130,8 +130,8 @@ jobs:
         with:
           dotnet-version: 8.0.x
       - run: |
-          dotnet pack dotnet/GardeLogStore.Core -c Release -o out/nuget
-          dotnet pack dotnet/GardeLogStore.Tools -c Release -o out/nuget
+          dotnet pack dotnet/Glog.Core -c Release -o out/nuget
+          dotnet pack dotnet/Glog.Tools -c Release -o out/nuget
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: release-nuget
@@ -273,4 +273,4 @@ jobs:
           mv ../SHA256SUMS.txt .
           flags=()
           if [[ "$version" == *-* ]]; then flags+=(--prerelease); fi
-          gh release create "$GITHUB_REF_NAME" --verify-tag --title "GLogStore $version" --notes-file ../notes.md "${flags[@]}" ./*
+          gh release create "$GITHUB_REF_NAME" --verify-tag --title "Glog $version" --notes-file ../notes.md "${flags[@]}" ./*

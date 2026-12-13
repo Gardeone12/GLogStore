@@ -16,36 +16,36 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "GardeLogStore"
+rootProject.name = "Glog"
 
 include(
-    ":garde-log-api",
-    ":garde-log-format",
-    ":garde-log-jvm",
-    ":garde-log-java-api",
-    ":garde-log-payload",
-    ":garde-log-export",
-    ":garde-log-import",
-    ":garde-log-sql",
-    ":garde-log-viewer",
-    ":garde-log-minecraft",
-    ":garde-log-cli",
-    ":garde-log-benchmark",
-    ":garde-log-bom",
-    ":garde-log-catalog",
+    ":glog-api",
+    ":glog-format",
+    ":glog-jvm",
+    ":glog-java-api",
+    ":glog-payload",
+    ":glog-export",
+    ":glog-import",
+    ":glog-sql",
+    ":glog-viewer",
+    ":glog-minecraft",
+    ":glog-cli",
+    ":glog-benchmark",
+    ":glog-bom",
+    ":glog-catalog",
 )
 
-project(":garde-log-api").projectDir = file("modules/garde-log-api")
-project(":garde-log-format").projectDir = file("modules/garde-log-format")
-project(":garde-log-jvm").projectDir = file("modules/garde-log-jvm")
-project(":garde-log-java-api").projectDir = file("modules/garde-log-java-api")
-project(":garde-log-payload").projectDir = file("modules/garde-log-payload")
-project(":garde-log-export").projectDir = file("modules/garde-log-export")
-project(":garde-log-import").projectDir = file("modules/garde-log-import")
-project(":garde-log-sql").projectDir = file("modules/garde-log-sql")
-project(":garde-log-viewer").projectDir = file("modules/garde-log-viewer")
-project(":garde-log-minecraft").projectDir = file("modules/garde-log-minecraft")
-project(":garde-log-cli").projectDir = file("modules/garde-log-cli")
-project(":garde-log-benchmark").projectDir = file("modules/garde-log-benchmark")
-project(":garde-log-bom").projectDir = file("modules/garde-log-bom")
-project(":garde-log-catalog").projectDir = file("modules/garde-log-catalog")
+project(":glog-api").projectDir = file("modules/glog-api")
+project(":glog-format").projectDir = file("modules/glog-format")
+project(":glog-jvm").projectDir = file("modules/glog-jvm")
+project(":glog-java-api").projectDir = file("modules/glog-java-api")
+project(":glog-payload").projectDir = file("modules/glog-payload")
+project(":glog-export").projectDir = file("modules/glog-export")
+project(":glog-import").projectDir = file("modules/glog-import")
+project(":glog-sql").projectDir = file("modules/glog-sql")
+project(":glog-viewer").projectDir = file("modules/glog-viewer")
+project(":glog-minecraft").projectDir = file("modules/glog-minecraft")
+project(":glog-cli").projectDir = file("modules/glog-cli")
+project(":glog-benchmark").projectDir = file("modules/glog-benchmark")
+project(":glog-bom").projectDir = file("modules/glog-bom")
+project(":glog-catalog").projectDir = file("modules/glog-catalog")

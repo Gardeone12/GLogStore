@@ -1,0 +1,87 @@
+public final class ru/glog/importer/GlogImporter {
+	public static final field INSTANCE Lru/glog/importer/GlogImporter;
+	public final fun importJsonLines (Lru/glog/Glog;Ljava/nio/file/Path;Lru/glog/importer/LogImportOptions;)Lru/glog/importer/LogImportResult;
+	public static synthetic fun importJsonLines$default (Lru/glog/importer/GlogImporter;Lru/glog/Glog;Ljava/nio/file/Path;Lru/glog/importer/LogImportOptions;ILjava/lang/Object;)Lru/glog/importer/LogImportResult;
+}
+
+public final class ru/glog/importer/JsonLineRecordParser {
+	public static final field INSTANCE Lru/glog/importer/JsonLineRecordParser;
+	public final fun parse (Ljava/lang/String;)Lru/glog/core/LogRecord;
+}
+
+public final class ru/glog/importer/LogImportDiagnostic {
+	public fun <init> (ILjava/lang/String;)V
+	public final fun component1 ()I
+	public final fun component2 ()Ljava/lang/String;
+	public final fun copy (ILjava/lang/String;)Lru/glog/importer/LogImportDiagnostic;
+	public static synthetic fun copy$default (Lru/glog/importer/LogImportDiagnostic;ILjava/lang/String;ILjava/lang/Object;)Lru/glog/importer/LogImportDiagnostic;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getLineNumber ()I
+	public final fun getMessage ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class ru/glog/importer/LogImportMode : java/lang/Enum {
+	public static final field COMPATIBLE Lru/glog/importer/LogImportMode;
+	public static final field STRICT Lru/glog/importer/LogImportMode;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lru/glog/importer/LogImportMode;
+	public static fun values ()[Lru/glog/importer/LogImportMode;
+}
+
+public final class ru/glog/importer/LogImportOptions {
+	public fun <init> ()V
+	public fun <init> (Ljava/nio/charset/Charset;IZZLru/glog/importer/LogImportMode;IIILkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function0;)V
+	public synthetic fun <init> (Ljava/nio/charset/Charset;IZZLru/glog/importer/LogImportMode;IIILkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function0;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/nio/charset/Charset;
+	public final fun component10 ()Lkotlin/jvm/functions/Function2;
+	public final fun component11 ()Lkotlin/jvm/functions/Function0;
+	public final fun component2 ()I
+	public final fun component3 ()Z
+	public final fun component4 ()Z
+	public final fun component5 ()Lru/glog/importer/LogImportMode;
+	public final fun component6 ()I
+	public final fun component7 ()I
+	public final fun component8 ()I
+	public final fun component9 ()Lkotlin/jvm/functions/Function1;
+	public final fun copy (Ljava/nio/charset/Charset;IZZLru/glog/importer/LogImportMode;IIILkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function0;)Lru/glog/importer/LogImportOptions;
+	public static synthetic fun copy$default (Lru/glog/importer/LogImportOptions;Ljava/nio/charset/Charset;IZZLru/glog/importer/LogImportMode;IIILkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function0;ILjava/lang/Object;)Lru/glog/importer/LogImportOptions;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getBatchSize ()I
+	public final fun getCharset ()Ljava/nio/charset/Charset;
+	public final fun getMaxDiagnostics ()I
+	public final fun getMaxLineChars ()I
+	public final fun getMaxPayloadBytes ()I
+	public final fun getMode ()Lru/glog/importer/LogImportMode;
+	public final fun getOnDiagnostic ()Lkotlin/jvm/functions/Function1;
+	public final fun getPreserveIds ()Z
+	public final fun getProgress ()Lkotlin/jvm/functions/Function2;
+	public final fun getSkipMalformedLines ()Z
+	public fun hashCode ()I
+	public final fun isCancelled ()Lkotlin/jvm/functions/Function0;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class ru/glog/importer/LogImportResult {
+	public fun <init> (IIILjava/nio/file/Path;Ljava/util/List;Z)V
+	public synthetic fun <init> (IIILjava/nio/file/Path;Ljava/util/List;ZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()I
+	public final fun component2 ()I
+	public final fun component3 ()I
+	public final fun component4 ()Ljava/nio/file/Path;
+	public final fun component5 ()Ljava/util/List;
+	public final fun component6 ()Z
+	public final fun copy (IIILjava/nio/file/Path;Ljava/util/List;Z)Lru/glog/importer/LogImportResult;
+	public static synthetic fun copy$default (Lru/glog/importer/LogImportResult;IIILjava/nio/file/Path;Ljava/util/List;ZILjava/lang/Object;)Lru/glog/importer/LogImportResult;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getDiagnostics ()Ljava/util/List;
+	public final fun getDiagnosticsTruncated ()Z
+	public final fun getLinesRead ()I
+	public final fun getMalformedLines ()I
+	public final fun getRecordsImported ()I
+	public final fun getSource ()Ljava/nio/file/Path;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+

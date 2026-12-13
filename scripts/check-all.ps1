@@ -24,13 +24,13 @@ Invoke-Checked "Native libraries" { & (Join-Path $PSScriptRoot "build-native.ps1
 
 if (Get-Command dotnet -ErrorAction SilentlyContinue) {
     Invoke-Checked ".NET core build" {
-        dotnet build ".\dotnet\GardeLogStore.Core\GardeLogStore.Core.csproj" --configuration Release
+        dotnet build ".\dotnet\Glog.Core\Glog.Core.csproj" --configuration Release
     }
     Invoke-Checked ".NET tests" {
-        dotnet test ".\dotnet\GardeLogStore.Tests\GardeLogStore.Tests.csproj" --configuration Release
+        dotnet test ".\dotnet\Glog.Tests\Glog.Tests.csproj" --configuration Release
     }
     Invoke-Checked ".NET tools build" {
-        dotnet build ".\dotnet\GardeLogStore.Tools\GardeLogStore.Tools.csproj" --configuration Release
+        dotnet build ".\dotnet\Glog.Tools\Glog.Tools.csproj" --configuration Release
     }
 } else {
     if ($Strict) {
@@ -39,4 +39,4 @@ if (Get-Command dotnet -ErrorAction SilentlyContinue) {
     Write-Warning "dotnet is not installed; .NET checks were not run."
 }
 
-Write-Host "All available GardeLogStore checks completed successfully."
+Write-Host "All available Glog checks completed successfully."

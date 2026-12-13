@@ -1,11 +1,11 @@
-# GardeLogStore
+# Glog
 
 [![Build](https://github.com/Gardeone12/GLogStore/actions/workflows/build.yml/badge.svg)](https://github.com/Gardeone12/GLogStore/actions/workflows/build.yml)
-[![Maven Central](https://img.shields.io/maven-central/v/io.github.gardeone12/garde-log-jvm)](https://central.sonatype.com/artifact/io.github.gardeone12/garde-log-jvm)
-[![NuGet](https://img.shields.io/nuget/v/GardeLogStore.Core)](https://www.nuget.org/packages/GardeLogStore.Core)
-[![crates.io](https://img.shields.io/crates/v/gardelogstore)](https://crates.io/crates/gardelogstore)
+[![Maven Central](https://img.shields.io/maven-central/v/io.github.gardeone12/glog-jvm)](https://central.sonatype.com/artifact/io.github.gardeone12/glog-jvm)
+[![NuGet](https://img.shields.io/nuget/v/Glog.Core)](https://www.nuget.org/packages/Glog.Core)
+[![crates.io](https://img.shields.io/crates/v/glog-core)](https://crates.io/crates/glog-core)
 
-GardeLogStore is a Kotlin append-only log library for Java 17 and later. The JVM backend is
+Glog is a Kotlin append-only log library for Java 17 and later. The JVM backend is
 the reference implementation of binary format v1; the repository also contains
 Java, import/export, payload, JDBC, viewer, CLI, and Minecraft-focused modules,
 plus experimental read-only C, C++, Rust, and .NET parsers.
@@ -24,8 +24,8 @@ In Gradle Kotlin DSL, import the BOM to keep modules on the same version.
 ```kotlin
 repositories { mavenCentral() }
 dependencies {
-    implementation(platform("io.github.gardeone12:garde-log-bom:0.2.0"))
-    implementation("io.github.gardeone12:garde-log-jvm")
+    implementation(platform("io.github.gardeone12:glog-bom:0.2.0"))
+    implementation("io.github.gardeone12:glog-jvm")
 }
 ```
 
@@ -34,7 +34,7 @@ In Maven, the Java facade includes the JVM backend.
 ```xml
 <dependency>
   <groupId>io.github.gardeone12</groupId>
-  <artifactId>garde-log-java-api</artifactId>
+  <artifactId>glog-java-api</artifactId>
   <version>0.2.0</version>
 </dependency>
 ```
@@ -46,7 +46,7 @@ CLI, see the [installation guide](docs/INSTALL.md).
 
 | Status | Components |
 |---|---|
-| Beta/reference | `garde-log-api`, `garde-log-format`, `garde-log-jvm` |
+| Beta/reference | `glog-api`, `glog-format`, `glog-jvm` |
 | Beta | Java facade, JSONL import/export, TXT export, viewer, CLI, Minecraft schema codec |
 | Experimental | payload compression/encryption helpers, JDBC transfer, C, C++, Rust, .NET |
 | Planned | Android storage adapter, browser/WebAssembly viewer |
@@ -57,17 +57,17 @@ runtime artifacts and are not presented as implemented backends.
 
 ## Modules
 
-- `garde-log-api` — public records, options, exceptions, and store API.
-- `garde-log-format` — format-v1 encoding and validation.
-- `garde-log-jvm` — file channels, locking, durability, verification, recovery.
-- `garde-log-java-api` — Java-oriented builder and facade.
-- `garde-log-payload` — bounded envelopes, gzip, and experimental AES-GCM.
-- `garde-log-export` / `garde-log-import` — atomic export and bounded import.
-- `garde-log-sql` — transactional JDBC transfer without a bundled driver.
-- `garde-log-viewer` — UI-independent paging/filtering.
-- `garde-log-minecraft` — schema 1/2 payloads without a Minecraft dependency.
-- `garde-log-cli` — standalone command-line application.
-- `garde-log-benchmark` — JMH only; excluded from normal build execution.
+- `glog-api` — public records, options, exceptions, and store API.
+- `glog-format` — format-v1 encoding and validation.
+- `glog-jvm` — file channels, locking, durability, verification, recovery.
+- `glog-java-api` — Java-oriented builder and facade.
+- `glog-payload` — bounded envelopes, gzip, and experimental AES-GCM.
+- `glog-export` / `glog-import` — atomic export and bounded import.
+- `glog-sql` — transactional JDBC transfer without a bundled driver.
+- `glog-viewer` — UI-independent paging/filtering.
+- `glog-minecraft` — schema 1/2 payloads without a Minecraft dependency.
+- `glog-cli` — standalone command-line application.
+- `glog-benchmark` — JMH only; excluded from normal build execution.
 
 ### Source ownership
 
@@ -79,26 +79,26 @@ checks that non-exempt archived sources have canonical module successors.
 
 ## Backend discovery and capabilities
 
-The public `GardeLogStore.open` facade discovers its filesystem implementation
-through the `GardeLogStoreProvider` SPI. The parallel backend registry is a
-separate SPI: installed bridge modules publish `GardeLogBackendProvider` with
+The public `Glog.open` facade discovers its filesystem implementation
+through the `GlogProvider` SPI. The parallel backend registry is a
+separate SPI: installed bridge modules publish `GlogBackendProvider` with
 `ServiceLoader`, a descriptor, and an explicit capability set. The capability
 vocabulary is `READ`, `APPEND`, `VERIFY`, and `REPAIR`; availability and
 capabilities are checked before a provider is opened. Read-only options require
 `READ` plus `VERIFY`; writable options require all four capabilities.
 
-`GardeLogBackendSelector.open` is fail-closed: `fallbackToJvm` defaults to
+`GlogBackendSelector.open` is fail-closed: `fallbackToJvm` defaults to
 `false`. Callers must opt in explicitly or use `select`, whose result makes the
-decision auditable. `GardeLogBackendSelection` exposes `requestedMode`,
+decision auditable. `GlogBackendSelection` exposes `requestedMode`,
 `selectedMode` (the concrete result of resolving `AUTO` before fallback),
 `resolvedMode` (the backend actually opened), `requiredCapabilities`,
 `usedFallback`, and `fallbackReason`.
 
 Fallback is safe only for known backend unavailability, including a provider
-throwing `GardeLogBackendUnavailableException`. I/O, corruption, lock,
+throwing `GlogBackendUnavailableException`. I/O, corruption, lock,
 permission, provider-configuration, and other operational failures propagate
 unchanged and never trigger fallback. Multiple providers for one concrete mode
-throw `GardeLogBackendProviderConflictException`, even when fallback was
+throw `GlogBackendProviderConflictException`, even when fallback was
 enabled. Individual providers never fall back on their own.
 
 Minecraft is a schema and dependency-free adapter over an already opened JVM
@@ -112,11 +112,11 @@ performed as parallel positional reads.
 
 ```kotlin
 import java.nio.file.Path
-import ru.garde.logstore.GardeLogStore
-import ru.garde.logstore.core.DurabilityMode
-import ru.garde.logstore.core.LogStoreOptions
+import ru.glog.Glog
+import ru.glog.core.DurabilityMode
+import ru.glog.core.LogStoreOptions
 
-GardeLogStore.open(
+Glog.open(
     Path.of("logs"),
     "server",
     LogStoreOptions(durabilityMode = DurabilityMode.DATA_AND_INDEX),
@@ -130,10 +130,10 @@ GardeLogStore.open(
 
 ```java
 import java.nio.file.Path;
-import ru.garde.logstore.core.DurabilityMode;
-import ru.garde.logstore.javaapi.JavaGardeLogStore;
+import ru.glog.core.DurabilityMode;
+import ru.glog.javaapi.JavaGlog;
 
-try (var store = JavaGardeLogStore.builder(Path.of("logs"), "server")
+try (var store = JavaGlog.builder(Path.of("logs"), "server")
         .durability(DurabilityMode.DATA_AND_INDEX)
         .open()) {
     long id = store.appendText("server started");
@@ -185,7 +185,7 @@ dump-meta <directory> <name> [--last <count>]
 generate-vectors <directory> --yes
 ```
 
-Run it with `./gradlew :garde-log-cli:run --args="verify logs server"`.
+Run it with `./gradlew :glog-cli:run --args="verify logs server"`.
 Exit codes are 0 for success, 1 for an operational error, 2 for usage errors,
 and 3 for a verification that found invalid data or index files.
 
@@ -257,7 +257,7 @@ Useful focused commands:
 ./gradlew verifyIntegration
 ./gradlew publishToMavenLocal
 ./gradlew verifyTestVectors
-./gradlew :garde-log-benchmark:jmh
+./gradlew :glog-benchmark:jmh
 ```
 
 ## Documentation

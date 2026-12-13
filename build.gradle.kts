@@ -61,9 +61,9 @@ abstract class VerifySourceTopologyTask : DefaultTask() {
 
         val archivalExemptions =
             setOf(
-                "src/main/kotlin/ru/garde/logstore/android/AndroidBackendPlaceholder.kt",
-                "src/main/kotlin/ru/garde/logstore/android/AndroidStorageNotes.kt",
-                "src/test/kotlin/ru/garde/logstore/GardeLogStoreManualBenchmarkTest.kt",
+                "src/main/kotlin/ru/glog/android/AndroidBackendPlaceholder.kt",
+                "src/main/kotlin/ru/glog/android/AndroidStorageNotes.kt",
+                "src/test/kotlin/ru/glog/GlogManualBenchmarkTest.kt",
             )
         val missingSuccessors =
             legacySources.files.map(::sourceKey).filter { key ->
@@ -85,37 +85,37 @@ version = providers.gradleProperty("releaseVersion")
     .get()
 
 val libraryDescriptions = mapOf(
-    "garde-log-api" to "Public API, records, options, and SPI for the GardeLogStore append-only binary log.",
-    "garde-log-format" to "Binary format v1 encoder and validator for GardeLogStore.",
-    "garde-log-jvm" to "Reference JVM file-backed storage backend for GardeLogStore (locking, durability, recovery).",
-    "garde-log-java-api" to "Java-friendly builder and facade for GardeLogStore.",
-    "garde-log-payload" to "Bounded payload envelopes, gzip, and experimental AES-GCM helpers for GardeLogStore.",
-    "garde-log-export" to "Atomic JSONL and TXT export for GardeLogStore.",
-    "garde-log-import" to "Bounded JSONL import for GardeLogStore.",
-    "garde-log-sql" to "Transactional JDBC transfer for GardeLogStore (no bundled JDBC driver).",
-    "garde-log-viewer" to "UI-independent paging and filtering for GardeLogStore.",
-    "garde-log-minecraft" to "Dependency-free Minecraft log schema and adapter for GardeLogStore.",
+    "glog-api" to "Public API, records, options, and SPI for the Glog append-only binary log.",
+    "glog-format" to "Binary format v1 encoder and validator for Glog.",
+    "glog-jvm" to "Reference JVM file-backed storage backend for Glog (locking, durability, recovery).",
+    "glog-java-api" to "Java-friendly builder and facade for Glog.",
+    "glog-payload" to "Bounded payload envelopes, gzip, and experimental AES-GCM helpers for Glog.",
+    "glog-export" to "Atomic JSONL and TXT export for Glog.",
+    "glog-import" to "Bounded JSONL import for Glog.",
+    "glog-sql" to "Transactional JDBC transfer for Glog (no bundled JDBC driver).",
+    "glog-viewer" to "UI-independent paging and filtering for Glog.",
+    "glog-minecraft" to "Dependency-free Minecraft log schema and adapter for Glog.",
 )
 val publishedLibraries = libraryDescriptions.keys
-val bomMembers = publishedLibraries + "garde-log-cli"
-val kotlinModules = bomMembers + "garde-log-benchmark"
+val bomMembers = publishedLibraries + "glog-cli"
+val kotlinModules = bomMembers + "glog-benchmark"
 val moduleDescriptions = libraryDescriptions + mapOf(
-    "garde-log-cli" to "Standalone command-line tool (glogstore) for GardeLogStore.",
-    "garde-log-bom" to "Bill of materials aligning all GardeLogStore module versions.",
-    "garde-log-catalog" to "Gradle version catalog for GardeLogStore modules.",
+    "glog-cli" to "Standalone command-line tool (glog) for Glog.",
+    "glog-bom" to "Bill of materials aligning all Glog module versions.",
+    "glog-catalog" to "Gradle version catalog for Glog modules.",
 )
 val publishedModules = moduleDescriptions.keys
 extra["bomMembers"] = bomMembers
 
 apiValidation {
-    ignoredProjects.addAll(listOf("garde-log-cli", "garde-log-benchmark", "garde-log-bom", "garde-log-catalog"))
+    ignoredProjects.addAll(listOf("glog-cli", "glog-benchmark", "glog-bom", "glog-catalog"))
 }
 
 detekt {
     source.setFrom(
         fileTree("modules") {
             include("*/src/main/kotlin/**/*.kt")
-            exclude("*/build/**", "garde-log-cli/**", "garde-log-benchmark/**")
+            exclude("*/build/**", "glog-cli/**", "glog-benchmark/**")
         },
     )
     buildUponDefaultConfig = true
@@ -130,7 +130,7 @@ val windowsUnicodeBuildRoot: File? = if (
         .digest(rootDir.canonicalPath.toByteArray(Charsets.UTF_8))
         .take(12)
         .joinToString("") { byte -> "%02x".format(byte) }
-    gradle.gradleUserHomeDir.resolve("gardelogstore-builds/$pathHash")
+    gradle.gradleUserHomeDir.resolve("glog-builds/$pathHash")
 } else {
     null
 }
@@ -211,12 +211,12 @@ configure(subprojects.filter { it.name in kotlinModules }) {
 
     if (name in publishedLibraries) {
         val suffix = when (name) {
-            "garde-log-import" -> "importer"
-            "garde-log-java-api" -> "javaapi"
-            else -> name.removePrefix("garde-log-")
+            "glog-import" -> "importer"
+            "glog-java-api" -> "javaapi"
+            else -> name.removePrefix("glog-")
         }
         tasks.named<Jar>("jar") {
-            manifest.attributes("Automatic-Module-Name" to "ru.garde.logstore.$suffix")
+            manifest.attributes("Automatic-Module-Name" to "ru.glog.$suffix")
         }
     }
 }
@@ -225,14 +225,14 @@ configure(subprojects.filter { it.name in publishedModules }) {
     val moduleName = name
     val repoUrl = "https://github.com/Gardeone12/GLogStore"
     when (moduleName) {
-        "garde-log-bom" -> apply(plugin = "java-platform")
-        "garde-log-catalog" -> apply(plugin = "version-catalog")
+        "glog-bom" -> apply(plugin = "java-platform")
+        "glog-catalog" -> apply(plugin = "version-catalog")
     }
     apply(plugin = "com.vanniktech.maven.publish")
     extensions.configure<MavenPublishBaseExtension> {
         configure(when (moduleName) {
-            "garde-log-bom" -> JavaPlatform()
-            "garde-log-catalog" -> CatalogPublication()
+            "glog-bom" -> JavaPlatform()
+            "glog-catalog" -> CatalogPublication()
             else -> KotlinJvm(javadocJar = JavadocJar.Empty(), sourcesJar = true)
         })
         coordinates(project.group.toString(), moduleName, project.version.toString())
@@ -293,12 +293,12 @@ tasks.register("publishToMavenLocal") {
 
 tasks.register("generateTestVectors") {
     group = "verification"
-    dependsOn(":garde-log-jvm:generateTestVectors")
+    dependsOn(":glog-jvm:generateTestVectors")
 }
 
 tasks.register("verifyTestVectors") {
     group = "verification"
-    dependsOn(":garde-log-jvm:verifyTestVectors", ":garde-log-jvm:verifyGeneratedTestVectors")
+    dependsOn(":glog-jvm:verifyTestVectors", ":glog-jvm:verifyGeneratedTestVectors")
 }
 
 tasks.register("apiCheck") {

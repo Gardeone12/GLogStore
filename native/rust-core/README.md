@@ -1,18 +1,18 @@
-# gardelogstore
+# Glog
 
-Read-only Rust reader for GardeLogStore binary format v1. The crate provides
+Read-only Rust reader for Glog binary format v1. The crate provides
 typed errors, checksum and index verification, iteration, lookups, ranges and
 tail reads. It has no third-party dependencies.
 
 ```sh
-cargo add gardelogstore
+cargo add glog-core
 ```
 
 ```rust
-use gardelogstore::{GardeLogError, GardeLogReader};
+use glog::{GlogError, GlogReader};
 
-fn main() -> Result<(), GardeLogError> {
-    let reader = GardeLogReader::open("logs/history.glog")?;
+fn main() -> Result<(), GlogError> {
+    let reader = GlogReader::open("logs/history.glog")?;
     println!("{} records", reader.metadata().len());
     Ok(())
 }

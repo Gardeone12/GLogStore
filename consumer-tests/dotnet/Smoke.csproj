@@ -2,7 +2,7 @@
   <PropertyGroup>
     <OutputType>Exe</OutputType>
     <TargetFramework>net8.0</TargetFramework>
-    <GLogVersion>$([System.IO.File]::ReadAllText('$(MSBuildThisFileDirectory)../../VERSION').Trim())</GLogVersion>
+    <GlogVersion>$([System.IO.File]::ReadAllText('$(MSBuildThisFileDirectory)../../VERSION').Trim())</GlogVersion>
   </PropertyGroup>
-  <ItemGroup><PackageReference Include="GardeLogStore.Core" Version="[$(GLogVersion)]" /></ItemGroup>
+  <ItemGroup><PackageReference Include="Glog.Core" Version="[$(GlogVersion)]" /></ItemGroup>
 </Project>

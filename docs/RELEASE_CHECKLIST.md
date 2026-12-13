@@ -5,7 +5,7 @@
 - In GitHub, create the `release` environment with a required reviewer and protect `v*` tags with a tag ruleset. Store the publishing credentials below as environment secrets.
 - Sign into the Central Portal with the project owner's GitHub account, confirm the verified namespace `io.github.gardeone12`, and generate a publishing user token. Store its username and password as `MAVEN_CENTRAL_USERNAME` and `MAVEN_CENTRAL_PASSWORD`. [Namespaces](https://central.sonatype.org/register/namespace/) · [Portal tokens](https://central.sonatype.org/publish/generate-portal-token/)
 - Generate a signing key locally and publish its public key to a Central-supported keyserver such as `keyserver.ubuntu.com`. Store the ASCII-armored private signing key in `SIGNING_KEY` and its passphrase in `SIGNING_KEY_PASSWORD`. [Central signing requirements](https://central.sonatype.org/publish/requirements/gpg/)
-- Create a NuGet API key with permission to push the `GardeLogStore.*` packages and store it as `NUGET_API_KEY`. Create a crates.io token for the first publication and subsequent releases of `gardelogstore`, then store it as `CARGO_REGISTRY_TOKEN`. [NuGet scoped keys](https://learn.microsoft.com/en-us/nuget/nuget-org/scoped-api-keys) · [Cargo publishing](https://doc.rust-lang.org/cargo/reference/publishing.html)
+- Create a NuGet API key with permission to push the `Glog.*` packages and store it as `NUGET_API_KEY`. Create a crates.io token for the first publication and subsequent releases of `glog-core`, then store it as `CARGO_REGISTRY_TOKEN`. [NuGet scoped keys](https://learn.microsoft.com/en-us/nuget/nuget-org/scoped-api-keys) · [Cargo publishing](https://doc.rust-lang.org/cargo/reference/publishing.html)
 
 ## Prepare and publish a version
 
@@ -47,19 +47,19 @@
 6. Confirm JVM, C, C++, Rust, and .NET fixture tests all consume
    `manifest.tsv`, reject missing/unregistered fixtures, and report the declared
    issue for every invalid fixture.
-7. Review backend SPI metadata: each `GardeLogBackendProvider` service entry must
+7. Review backend SPI metadata: each `GlogBackendProvider` service entry must
    own one concrete mode, advertise only its `READ`/`APPEND`/`VERIFY`/`REPAIR`
    capabilities, and avoid eager native loading. Verify read-only selection
    requires `READ` plus `VERIFY`, while writable selection requires all four.
-   Exercise `GardeLogBackendSelection` so `requestedMode`, `selectedMode`,
+   Exercise `GlogBackendSelection` so `requestedMode`, `selectedMode`,
    `resolvedMode`, `requiredCapabilities`, and any `fallbackReason` are visible.
    Confirm backend-only `open` defaults `fallbackToJvm` to `false`.
 8. Verify the fallback safety boundary: only
-   `GardeLogBackendUnavailableException` or an equivalent pre-open unavailable
+   `GlogBackendUnavailableException` or an equivalent pre-open unavailable
    descriptor/capability mismatch may fall back. I/O, corruption, locking,
    permission, configuration, and broken-provider failures must propagate and
    must not create JVM store files. Duplicate modes must throw
-   `GardeLogBackendProviderConflictException` even when fallback is enabled.
+   `GlogBackendProviderConflictException` even when fallback is enabled.
 9. Confirm Minecraft remains a schema/adapter module over JVM, not an available
    runtime backend and not a dependency on a game/server API.
 10. Run Rust format, Clippy with `-D warnings`, and tests, including the concurrent

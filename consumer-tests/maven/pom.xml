@@ -5,13 +5,13 @@
   <dependencyManagement>
     <dependencies>
       <dependency>
-        <groupId>io.github.gardeone12</groupId><artifactId>garde-log-bom</artifactId>
+        <groupId>io.github.gardeone12</groupId><artifactId>glog-bom</artifactId>
         <version>${glog.version}</version><type>pom</type><scope>import</scope>
       </dependency>
     </dependencies>
   </dependencyManagement>
   <dependencies>
-    <dependency><groupId>io.github.gardeone12</groupId><artifactId>garde-log-java-api</artifactId></dependency>
+    <dependency><groupId>io.github.gardeone12</groupId><artifactId>glog-java-api</artifactId></dependency>
   </dependencies>
   <build><plugins>
     <plugin><artifactId>maven-compiler-plugin</artifactId><version>3.14.1</version></plugin>

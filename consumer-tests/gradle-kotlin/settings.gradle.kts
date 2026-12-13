@@ -4,7 +4,7 @@ dependencyResolutionManagement {
     repositories { mavenLocal(); mavenCentral() }
     versionCatalogs {
         create("glog") {
-            from("io.github.gardeone12:garde-log-catalog:${providers.gradleProperty("glogVersion").get()}")
+            from("io.github.gardeone12:glog-catalog:${providers.gradleProperty("glogVersion").get()}")
         }
     }
 }

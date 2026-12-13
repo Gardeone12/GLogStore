@@ -7,3 +7,4 @@
 | P3 | Ran the JitPack install command locally on JDK 17. All 13 `test-1` POMs and their internal dependencies use `com.github.Gardeone12.GLogStore`. |
 | P4 | Static and shared Windows builds passed both CTest fixtures and installed their CMake targets, headers, pkg-config metadata, CLI and license. The standalone strict native script also passed. |
 | P5 | The `gardelogstore` crate passed eight shared-fixture tests, Clippy and a crates.io dry run. The verified archive contains seven files. Fixture-dependent tests now live in the checkout's integration test directory. |
+| P6 | Five .NET fixture tests passed. Packed Core and Tools with symbols and verified the version, license, repository and `glogstore-dotnet` command metadata. |

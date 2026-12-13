@@ -1,15 +1,20 @@
 using GardeLogStore.Core;
 
-static void PrintUsage()
+static void PrintUsage(TextWriter output)
 {
-    Console.Error.WriteLine("Usage:");
-    Console.Error.WriteLine("  dotnet run -- verify <directory> <name>");
-    Console.Error.WriteLine("  dotnet run -- paths <directory> <name>");
+    output.WriteLine("glogstore-dotnet verify <directory> <name>");
+    output.WriteLine("glogstore-dotnet paths <directory> <name>");
+}
+
+if (args is ["--help"] or ["-h"])
+{
+    PrintUsage(Console.Out);
+    return 0;
 }
 
 if (args.Length < 3)
 {
-    PrintUsage();
+    PrintUsage(Console.Error);
     return 1;
 }
 
@@ -29,6 +34,6 @@ switch (command)
         Console.WriteLine(client.GidxPath);
         return 0;
     default:
-        PrintUsage();
+        PrintUsage(Console.Error);
         return 1;
 }

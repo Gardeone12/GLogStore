@@ -1,11 +1,19 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <OutputType>Exe</OutputType>
+    <PackageId>GardeLogStore.Tools</PackageId>
+    <Description>Command-line tool for inspecting GardeLogStore format v1 files.</Description>
+    <IsPackable>true</IsPackable>
+    <PackAsTool>true</PackAsTool>
+    <ToolCommandName>glogstore-dotnet</ToolCommandName>
+    <RollForward>Major</RollForward>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
     <TargetFramework>net8.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
   </PropertyGroup>
   <ItemGroup>
+    <None Include="../README.md" Pack="true" PackagePath="README.md" />
     <ProjectReference Include="../GardeLogStore.Core/GardeLogStore.Core.csproj" />
   </ItemGroup>
 </Project>

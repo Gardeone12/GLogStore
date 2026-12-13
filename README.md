@@ -1,12 +1,46 @@
 # GardeLogStore
 
-GardeLogStore is a Java 21/Kotlin append-only log library. The JVM backend is
+[![Build](https://github.com/Gardeone12/GLogStore/actions/workflows/build.yml/badge.svg)](https://github.com/Gardeone12/GLogStore/actions/workflows/build.yml)
+[![Maven Central](https://img.shields.io/maven-central/v/io.github.gardeone12/garde-log-jvm)](https://central.sonatype.com/artifact/io.github.gardeone12/garde-log-jvm)
+[![NuGet](https://img.shields.io/nuget/v/GardeLogStore.Core)](https://www.nuget.org/packages/GardeLogStore.Core)
+[![crates.io](https://img.shields.io/crates/v/gardelogstore)](https://crates.io/crates/gardelogstore)
+
+GardeLogStore is a Kotlin append-only log library for Java 17 and later. The JVM backend is
 the reference implementation of binary format v1; the repository also contains
 Java, import/export, payload, JDBC, viewer, CLI, and Minecraft-focused modules,
 plus experimental read-only C, C++, Rust, and .NET parsers.
 
-Current development version: `0.2.0-dev`. The project is pre-1.0: source APIs
-can still evolve, while existing format-v1 fixtures remain compatibility tests.
+The [VERSION](VERSION) file identifies the current development build. Source APIs
+can evolve before 1.0. Existing format-v1 fixtures remain compatibility tests.
+
+## Installation
+
+These examples target the first planned release, `0.2.0`. To try this checkout,
+run `./gradlew publishToMavenLocal`, add `mavenLocal()` to your consumer's
+repositories and use the version in `VERSION`.
+
+In Gradle Kotlin DSL, import the BOM to keep modules on the same version.
+
+```kotlin
+repositories { mavenCentral() }
+dependencies {
+    implementation(platform("io.github.gardeone12:garde-log-bom:0.2.0"))
+    implementation("io.github.gardeone12:garde-log-jvm")
+}
+```
+
+In Maven, the Java facade includes the JVM backend.
+
+```xml
+<dependency>
+  <groupId>io.github.gardeone12</groupId>
+  <artifactId>garde-log-java-api</artifactId>
+  <version>0.2.0</version>
+</dependency>
+```
+
+For version catalogs, JitPack, Minecraft, C/C++, Rust, .NET and the standalone
+CLI, see the [installation guide](docs/INSTALL.md).
 
 ## Component status
 
@@ -77,12 +111,6 @@ performed as parallel positional reads.
 ## Kotlin quick start
 
 ```kotlin
-dependencies {
-    implementation("ru.garde:garde-log-jvm:0.2.0-dev")
-}
-```
-
-```kotlin
 import java.nio.file.Path
 import ru.garde.logstore.GardeLogStore
 import ru.garde.logstore.core.DurabilityMode
@@ -114,9 +142,7 @@ try (var store = JavaGardeLogStore.builder(Path.of("logs"), "server")
 }
 ```
 
-Use `ru.garde:garde-log-java-api:0.2.0-dev` for the Java facade. Artifacts can
-be tested locally with `./gradlew publishToMavenLocal`; no signing credentials
-or publication secrets are stored in this repository.
+The Maven dependency in the [installation section](#installation) supplies this facade.
 
 ## Durability, locking, and threading
 
@@ -161,7 +187,7 @@ generate-vectors <directory> --yes
 
 Run it with `./gradlew :garde-log-cli:run --args="verify logs server"`.
 Exit codes are 0 for success, 1 for an operational error, 2 for usage errors,
-and 3 for a completed verification that found corruption.
+and 3 for a verification that found invalid data or index files.
 
 ## Minecraft integration
 
@@ -198,7 +224,9 @@ in [FORMAT.md](docs/FORMAT.md).
 
 ## Build and verification
 
-Java 21 is required. The release/CI-equivalent Windows command is:
+Start the Gradle wrapper with JDK 17 or later. Gradle can download the required
+Java 17 compilation toolchain automatically. CI tests on JDK 17 and 21.
+For the full Windows check, run
 
 ```powershell
 .\scripts\check-all.ps1 -Strict

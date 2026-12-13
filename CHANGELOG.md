@@ -40,7 +40,22 @@
 
 ### Distribution
 
-- Gradle and the Rust crate share the development version in the root `VERSION` file.
+- **Pre-1.0 migration.** Change Maven coordinates from `ru.garde` to
+  `io.github.gardeone12`. JVM artifacts now target Java 17 and run on Java
+  17 and 21. Update imports of `ru.garde.logstore.backend.GardeLogBackendSelector`
+  to `ru.garde.logstore.jvm.backend.GardeLogBackendSelector` to use the JVM
+  selector on the module path. Its members are unchanged.
+- The Rust package `gardelogstore-rust-core` and library `gardelogstore_rust_core`
+  are now both named `gardelogstore`.
+- Added a Maven BOM and version catalog, a JitPack build, JVM CLI archives
+  and a JBang alias. Shaded applications can discover the JVM provider even
+  with an isolated thread context classloader.
+- Added installable CMake targets and pkg-config metadata, standalone Rust
+  packaging, and NuGet reader and tool packages with symbols. JVM, CMake,
+  Rust and .NET derive their package versions from the root `VERSION`.
+- Release CI builds platform archives, tests package consumers, and publishes
+  verified version tags with checksums. The JVM CLI returns exit 3 for invalid
+  file headers found during verification.
 
 ## 0.1.x
 

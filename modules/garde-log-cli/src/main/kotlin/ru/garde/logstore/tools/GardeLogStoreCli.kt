@@ -1,8 +1,12 @@
 package ru.garde.logstore.tools
 
 import ru.garde.logstore.GardeLogStore
+import ru.garde.logstore.core.CorruptedRecordException
+import ru.garde.logstore.core.InvalidLogFormatException
 import ru.garde.logstore.core.LogRecord
+import ru.garde.logstore.core.LogStoreException
 import ru.garde.logstore.core.LogStoreOptions
+import ru.garde.logstore.core.UnsupportedLogVersionException
 import ru.garde.logstore.export.GardeLogExporter
 import ru.garde.logstore.export.LogExportOptions
 import ru.garde.logstore.importer.GardeLogImporter
@@ -180,7 +184,29 @@ object GardeLogStoreCli {
         json: Boolean,
     ): Int {
         requireStoreArgs(args, 3)
-        openReadOnly(Path.of(args[1]), args[2]).use { store ->
+        val opened =
+            try {
+                openReadOnly(Path.of(args[1]), args[2])
+            } catch (exception: LogStoreException) {
+                val kind =
+                    when (exception) {
+                        is InvalidLogFormatException -> "INVALID_FORMAT"
+                        is UnsupportedLogVersionException -> "UNSUPPORTED_VERSION"
+                        is CorruptedRecordException -> "CORRUPTED_RECORD"
+                        else -> throw exception
+                    }
+                val message = exception.message ?: kind
+                if (json) {
+                    out.println(
+                        """{"command":"verify","valid":false,"records":null,"indexEntries":null,""" +
+                            """"issues":[{"kind":${kind.json()},"message":${message.json()}}]}""",
+                    )
+                } else {
+                    out.println("valid=false $kind: $message")
+                }
+                return 3
+            }
+        opened.use { store ->
             val result = store.verify()
             if (json) {
                 val issues =
@@ -428,7 +454,7 @@ object GardeLogStoreCli {
     private fun usage(output: PrintStream) {
         output.println(
             """
-            Usage: gardelogstore [--json] <command> [arguments]
+            Usage: glogstore [--json] <command> [arguments]
               info <directory> <name>
               view|tail <directory> <name> [view filters]
                 --payload text|base64|hex | --metadata-only

@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <GLogVersion>$([System.IO.File]::ReadAllText('$(MSBuildThisFileDirectory)../../VERSION').Trim())</GLogVersion>
+  </PropertyGroup>
+  <ItemGroup><PackageReference Include="GardeLogStore.Core" Version="[$(GLogVersion)]" /></ItemGroup>
+</Project>

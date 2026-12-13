@@ -8,3 +8,4 @@
 | P4 | Static and shared Windows builds passed both CTest fixtures and installed their CMake targets, headers, pkg-config metadata, CLI and license. The standalone strict native script also passed. |
 | P5 | The `gardelogstore` crate passed eight shared-fixture tests, Clippy and a crates.io dry run. The verified archive contains seven files. Fixture-dependent tests now live in the checkout's integration test directory. |
 | P6 | Five .NET fixture tests passed. Packed Core and Tools with symbols and verified the version, license, repository and `glogstore-dotnet` command metadata. |
+| P7 | All seven external consumer suites passed in strict mode on Windows. The JVM launcher now reports corruption found while opening a store as exit 3, with exit 1 reserved for operational errors. Gradle, Shadow and Maven round trips, both native import modes, the Rust reader and the installed .NET package and tool passed. |

@@ -56,6 +56,9 @@ coverage/
 *~
 *.log
 *.zip
+*.crate
+*.nupkg
+*.snupkg
 .recovery-backup/
 
 # Local stores (committed fixtures under test-vectors are force-included below)

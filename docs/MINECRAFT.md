@@ -1,7 +1,13 @@
 # Minecraft layer
 
-The Minecraft package is a schema/helper layer, not a Fabric, Forge, Paper,
-Bukkit, Sponge or Adventure integration.
+The Minecraft package provides schema types and helpers for game adapters.
+For dependency and packaging examples for Paper, Spigot, Velocity, BungeeCord,
+Fabric, NeoForge and Forge, see [Minecraft installation](INSTALL.md#minecraft).
+
+`Glog.open` discovers providers through the service interface's own
+classloader and then the thread context classloader. When shading a plugin,
+merge the service descriptors. To select the JVM file provider directly, call
+`JvmGlogProvider().open(directory, name, options)`.
 
 `MinecraftLogEntryBuilder` accepts plain text, JSON text, UUID strings, player
 names, world ids and server ids. `MinecraftLogAdapter` appends the resulting

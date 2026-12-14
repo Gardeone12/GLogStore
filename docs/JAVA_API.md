@@ -1,6 +1,6 @@
 # Java API
 
-Use `JavaGardeLogStore.builder(Path, name)`. The builder exposes durability,
+Use `JavaGlog.builder(Path, name)`. The builder exposes durability,
 read-only mode, payload/list bounds, verification, backend selection, and JVM
 fallback without Kotlin default-argument details. Lookup is available as nullable
 `readById` or `Optional`-returning `findById`; `JavaLogRecord.getPayload()` returns

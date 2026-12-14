@@ -4,7 +4,7 @@
 records, CRC32, increasing IDs, and full data/index correspondence. It supports
 lookup, ranges, and tail reads.
 
-`garde_log_open` owns its file until `garde_log_close`. Record payloads and
+`glog_open` owns its file until `glog_close`. Record payloads and
 record arrays returned by the API are heap allocated; release them with
-`garde_log_record_free` or `garde_log_records_free`. Status codes never transfer
+`glog_record_free` or `glog_records_free`. Status codes never transfer
 ownership after failure. CTest consumes the shared vectors.

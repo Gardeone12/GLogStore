@@ -1,6 +1,6 @@
 # Security notes
 
-GardeLogStore is persistence, not a security boundary. Raw payloads are stored
+Glog is persistence, not a security boundary. Raw payloads are stored
 as supplied. CRC32 detects accidental corruption; it is not a MAC and does not
 protect against an attacker who can rewrite files.
 

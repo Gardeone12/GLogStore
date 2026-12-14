@@ -1,7 +1,7 @@
 # Kotlin API
 
-`GardeLogStore` is the public store abstraction. `open` resolves its provider by
-SPI, so applications normally depend on `garde-log-jvm`. Use `LogStoreOptions`
+`Glog` is the public store abstraction. `open` resolves its provider by
+SPI, so applications normally depend on `glog-jvm`. Use `LogStoreOptions`
 for recovery, read-only mode, write limits, list limits, and durability.
 
 Payload-returning list methods are bounded. `records(startId, limit)` and

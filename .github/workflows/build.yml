@@ -12,6 +12,12 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  version:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: ./scripts/version.sh check
+
   cross-platform:
     name: ${{ matrix.os }} full check
     runs-on: ${{ matrix.os }}
@@ -20,49 +26,30 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-22.04, windows-2022]
-
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4.2.2
-
-      - name: Set up Java 21
-        uses: actions/setup-java@v4.7.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
-          java-version: "21"
-
-      - name: Set up .NET 8
-        uses: actions/setup-dotnet@v4.3.1
+          java-version: |
+            17
+            21
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
-          dotnet-version: "8.0.x"
-
-      - name: Set up Gradle cache
-        uses: gradle/actions/setup-gradle@v4.4.2
-
-      - name: Set up MSVC developer environment
+          dotnet-version: 8.0.x
+      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+      - name: Set up MSVC
         if: runner.os == 'Windows'
-        uses: ilammy/msvc-dev-cmd@v1
-
-      - name: Install Rust lint components
-        shell: bash
-        run: rustup component add rustfmt clippy
-
-      - name: Make scripts executable
-        if: runner.os != 'Windows'
-        run: chmod +x ./gradlew ./scripts/*.sh
-
-      - name: Full Unix check
-        if: runner.os != 'Windows'
+        uses: ilammy/msvc-dev-cmd@0b201ec74fa43914dc39ae48a89fd1d8cb592756 # v1.13.0
+      - run: rustup component add rustfmt clippy
+      - if: runner.os != 'Windows'
         run: ./scripts/check-all.sh --strict
-
-      - name: Full Windows check
-        if: runner.os == 'Windows'
+      - if: runner.os == 'Windows'
         shell: pwsh
         run: ./scripts/check-all.ps1 -Strict
-
       - name: Upload test reports after failure
         if: failure()
-        uses: actions/upload-artifact@v4.6.2
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: test-reports-${{ matrix.os }}
           if-no-files-found: ignore
@@ -75,23 +62,75 @@ jobs:
     runs-on: windows-2022
     timeout-minutes: 25
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4.2.2
-
-      - name: Set up Java 21
-        uses: actions/setup-java@v4.7.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
-          java-version: "21"
-
+          java-version: |
+            17
+            21
       - name: Copy and test from unusual path
         shell: pwsh
         run: |
-          $target = Join-Path $env:RUNNER_TEMP "Garde Log Юникод"
+          $target = Join-Path $env:RUNNER_TEMP "Glog Юникод"
           New-Item -ItemType Directory -Force -Path $target | Out-Null
           Get-ChildItem -LiteralPath $env:GITHUB_WORKSPACE -Force |
             Where-Object Name -ne ".git" |
             Copy-Item -Destination $target -Recurse -Force
-          $wrapperJar = Join-Path $target "gradle\wrapper\gradle-wrapper.jar"
-          & java "-Dorg.gradle.appname=gradlew" "-classpath" $wrapperJar "org.gradle.wrapper.GradleWrapperMain" "--project-dir" $target "clean" "test" "verifyTestVectors" "--no-parallel"
+          Set-Location -LiteralPath $target
+          .\gradlew.bat clean test verifyTestVectors --no-parallel
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+  jdk-matrix:
+    name: JVM tests on Java ${{ matrix.jdk }}
+    runs-on: ubuntu-22.04
+    strategy:
+      matrix:
+        jdk: [17, 21]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: |
+            17
+            21
+      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+      - run: ./gradlew test -PtestJavaVersion=${{ matrix.jdk }}
+
+  consumers:
+    name: ${{ matrix.os }} package consumers
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-22.04, windows-2022]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: |
+            17
+            21
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: 8.0.x
+      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+      - name: Set up MSVC
+        if: runner.os == 'Windows'
+        uses: ilammy/msvc-dev-cmd@0b201ec74fa43914dc39ae48a89fd1d8cb592756 # v1.13.0
+      - if: runner.os != 'Windows'
+        run: ./scripts/consumer-tests.sh --strict
+      - if: runner.os == 'Windows'
+        shell: pwsh
+        run: ./scripts/consumer-tests.ps1 -Strict
+
+  native-macos:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: cmake -S . -B out/cmake -DCMAKE_BUILD_TYPE=Release
+      - run: cmake --build out/cmake --parallel
+      - run: ctest --test-dir out/cmake --output-on-failure

@@ -1,0 +1,88 @@
+public final class ru/glog/format/BinaryLogFormat {
+	public static final field INDEX_ENTRY_BYTES I
+	public static final field INDEX_HEADER_BYTES I
+	public static final field INSTANCE Lru/glog/format/BinaryLogFormat;
+	public static final field LOG_HEADER_BYTES I
+	public static final field MAX_PAYLOAD_BYTES I
+	public static final field MIN_TOTAL_RECORD_BYTES I
+	public static final field VERSION I
+	public final fun checkedRecordEnd (Lru/glog/core/LogRecordMeta;)J
+	public final fun encodeIndexEntry (Lru/glog/core/LogRecordMeta;)Ljava/nio/ByteBuffer;
+	public final fun encodeRecord (Lru/glog/core/LogRecord;I)Ljava/nio/ByteBuffer;
+	public final fun indexEntryCount (Ljava/nio/channels/FileChannel;Ljava/nio/file/Path;)J
+	public final fun readIndexEntries (Ljava/nio/channels/FileChannel;Ljava/nio/file/Path;)Ljava/util/List;
+	public final fun readIndexEntry (Ljava/nio/channels/FileChannel;Ljava/nio/file/Path;J)Lru/glog/core/LogRecordMeta;
+	public final fun readRecord (Ljava/nio/channels/FileChannel;JJI)Lru/glog/format/BinaryLogFormat$DecodedRecord;
+	public final fun scanLogRecords (Ljava/nio/channels/FileChannel;Ljava/nio/file/Path;ILkotlin/jvm/functions/Function1;)J
+	public final fun validateIndexHeader (Ljava/nio/channels/FileChannel;Ljava/nio/file/Path;)V
+	public final fun validateLogHeader (Ljava/nio/channels/FileChannel;Ljava/nio/file/Path;)V
+	public final fun writeFully (Ljava/nio/channels/FileChannel;Ljava/nio/ByteBuffer;)V
+	public final fun writeIndexHeader (Ljava/nio/channels/FileChannel;)V
+	public final fun writeLogHeader (Ljava/nio/channels/FileChannel;)V
+}
+
+public final class ru/glog/format/BinaryLogFormat$DecodedRecord {
+	public fun <init> (Lru/glog/core/LogRecord;Lru/glog/core/LogRecordMeta;J)V
+	public final fun component1 ()Lru/glog/core/LogRecord;
+	public final fun component2 ()Lru/glog/core/LogRecordMeta;
+	public final fun component3 ()J
+	public final fun copy (Lru/glog/core/LogRecord;Lru/glog/core/LogRecordMeta;J)Lru/glog/format/BinaryLogFormat$DecodedRecord;
+	public static synthetic fun copy$default (Lru/glog/format/BinaryLogFormat$DecodedRecord;Lru/glog/core/LogRecord;Lru/glog/core/LogRecordMeta;JILjava/lang/Object;)Lru/glog/format/BinaryLogFormat$DecodedRecord;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getMeta ()Lru/glog/core/LogRecordMeta;
+	public final fun getNextOffset ()J
+	public final fun getRecord ()Lru/glog/core/LogRecord;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class ru/glog/json/FlatJsonObjectParser {
+	public static final field INSTANCE Lru/glog/json/FlatJsonObjectParser;
+	public final fun parse (Ljava/lang/String;)Ljava/util/Map;
+}
+
+public abstract class ru/glog/json/JsonScalar {
+}
+
+public final class ru/glog/json/JsonScalar$BooleanValue : ru/glog/json/JsonScalar {
+	public fun <init> (Z)V
+	public final fun component1 ()Z
+	public final fun copy (Z)Lru/glog/json/JsonScalar$BooleanValue;
+	public static synthetic fun copy$default (Lru/glog/json/JsonScalar$BooleanValue;ZILjava/lang/Object;)Lru/glog/json/JsonScalar$BooleanValue;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getValue ()Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class ru/glog/json/JsonScalar$NullValue : ru/glog/json/JsonScalar {
+	public static final field INSTANCE Lru/glog/json/JsonScalar$NullValue;
+}
+
+public final class ru/glog/json/JsonScalar$NumberValue : ru/glog/json/JsonScalar {
+	public fun <init> (J)V
+	public final fun component1 ()J
+	public final fun copy (J)Lru/glog/json/JsonScalar$NumberValue;
+	public static synthetic fun copy$default (Lru/glog/json/JsonScalar$NumberValue;JILjava/lang/Object;)Lru/glog/json/JsonScalar$NumberValue;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getValue ()J
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class ru/glog/json/JsonScalar$StringValue : ru/glog/json/JsonScalar {
+	public fun <init> (Ljava/lang/String;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;)Lru/glog/json/JsonScalar$StringValue;
+	public static synthetic fun copy$default (Lru/glog/json/JsonScalar$StringValue;Ljava/lang/String;ILjava/lang/Object;)Lru/glog/json/JsonScalar$StringValue;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getValue ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class ru/glog/json/JsonStringEscaper {
+	public static final field INSTANCE Lru/glog/json/JsonStringEscaper;
+	public final fun escape (Ljava/lang/String;)Ljava/lang/String;
+}
+

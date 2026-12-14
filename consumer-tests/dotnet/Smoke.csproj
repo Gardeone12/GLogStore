@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <GlogVersion>$([System.IO.File]::ReadAllText('$(MSBuildThisFileDirectory)../../VERSION').Trim())</GlogVersion>
+  </PropertyGroup>
+  <ItemGroup><PackageReference Include="Glog.Core" Version="[$(GlogVersion)]" /></ItemGroup>
+</Project>

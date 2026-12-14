@@ -12,12 +12,12 @@ if [ "$#" -ne 0 ]; then
   exit 2
 fi
 TEMP_BASE=${TMPDIR:-/tmp}
-WORK_ROOT=$(mktemp -d "$TEMP_BASE/gardelogstore-native.XXXXXXXX")
+WORK_ROOT=$(mktemp -d "$TEMP_BASE/glog-native.XXXXXXXX")
 SOURCE_ROOT="$WORK_ROOT/source"
 
 cleanup() {
   case "$WORK_ROOT" in
-    "$TEMP_BASE"/gardelogstore-native.*)
+    "$TEMP_BASE"/glog-native.*)
       if [ -d "$WORK_ROOT" ] && [ ! -L "$WORK_ROOT" ]; then
         rm -rf -- "$WORK_ROOT"
       fi

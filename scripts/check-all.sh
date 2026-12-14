@@ -20,9 +20,9 @@ else
 fi
 
 if command -v dotnet >/dev/null 2>&1; then
-  dotnet build "$ROOT/dotnet/GardeLogStore.Core/GardeLogStore.Core.csproj" --configuration Release
-  dotnet test "$ROOT/dotnet/GardeLogStore.Tests/GardeLogStore.Tests.csproj" --configuration Release
-  dotnet build "$ROOT/dotnet/GardeLogStore.Tools/GardeLogStore.Tools.csproj" --configuration Release
+  dotnet build "$ROOT/dotnet/Glog.Core/Glog.Core.csproj" --configuration Release
+  dotnet test "$ROOT/dotnet/Glog.Tests/Glog.Tests.csproj" --configuration Release
+  dotnet build "$ROOT/dotnet/Glog.Tools/Glog.Tools.csproj" --configuration Release
 else
   if [ "$STRICT" -eq 1 ]; then
     echo "error: dotnet is required in strict mode" >&2
@@ -31,4 +31,4 @@ else
   echo "warning: dotnet is not installed; .NET checks were not run" >&2
 fi
 
-echo "All available GardeLogStore checks completed successfully."
+echo "All available Glog checks completed successfully."

@@ -1,0 +1,23 @@
+<project xmlns="http://maven.apache.org/POM/4.0.0">
+  <modelVersion>4.0.0</modelVersion>
+  <groupId>example</groupId><artifactId>glog-consumer</artifactId><version>1</version>
+  <properties><maven.compiler.release>17</maven.compiler.release></properties>
+  <dependencyManagement>
+    <dependencies>
+      <dependency>
+        <groupId>io.github.gardeone12</groupId><artifactId>glog-bom</artifactId>
+        <version>${glog.version}</version><type>pom</type><scope>import</scope>
+      </dependency>
+    </dependencies>
+  </dependencyManagement>
+  <dependencies>
+    <dependency><groupId>io.github.gardeone12</groupId><artifactId>glog-java-api</artifactId></dependency>
+  </dependencies>
+  <build><plugins>
+    <plugin><artifactId>maven-compiler-plugin</artifactId><version>3.14.1</version></plugin>
+    <plugin>
+      <groupId>org.codehaus.mojo</groupId><artifactId>exec-maven-plugin</artifactId><version>3.5.0</version>
+      <configuration><mainClass>MavenSmoke</mainClass></configuration>
+    </plugin>
+  </plugins></build>
+</project>

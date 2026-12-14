@@ -1,0 +1,90 @@
+public final class ru/glog/jvm/GlogTestVectors {
+	public static final field INSTANCE Lru/glog/jvm/GlogTestVectors;
+	public final fun compare (Ljava/nio/file/Path;Ljava/nio/file/Path;)V
+	public final fun generate (Ljava/nio/file/Path;)V
+	public static final fun main ([Ljava/lang/String;)V
+	public final fun verify (Ljava/nio/file/Path;)V
+}
+
+public final class ru/glog/jvm/JvmGlogBackend : ru/glog/backend/GlogBackend {
+	public static final field Companion Lru/glog/jvm/JvmGlogBackend$Companion;
+	public synthetic fun <init> (Lru/glog/jvm/JvmGlog;Lru/glog/backend/GlogBackendInfo;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun append (Lru/glog/backend/BackendAppendRecord;)J
+	public fun close ()V
+	public fun flush ()V
+	public fun getInfo ()Lru/glog/backend/GlogBackendInfo;
+	public fun readById (J)Lru/glog/backend/BackendLogRecord;
+	public fun readLast (I)Ljava/util/List;
+	public fun readRange (JI)Ljava/util/List;
+	public fun rebuildIndex ()Lru/glog/backend/BackendRepairResult;
+	public fun repairPartialLastRecord (Z)Lru/glog/backend/BackendRepairResult;
+	public fun verify ()Lru/glog/backend/BackendVerifyResult;
+}
+
+public final class ru/glog/jvm/JvmGlogBackend$Companion {
+}
+
+public final class ru/glog/jvm/JvmGlogBackendProvider : ru/glog/backend/GlogBackendProvider {
+	public fun <init> ()V
+	public fun getDescriptor ()Lru/glog/backend/GlogBackendDescriptor;
+	public fun open (Ljava/nio/file/Path;Ljava/lang/String;Lru/glog/core/LogStoreOptions;)Lru/glog/backend/GlogBackend;
+}
+
+public final class ru/glog/jvm/JvmGlogProvider : ru/glog/GlogProvider {
+	public fun <init> ()V
+	public fun open (Ljava/nio/file/Path;Ljava/lang/String;Lru/glog/core/LogStoreOptions;)Lru/glog/Glog;
+}
+
+public final class ru/glog/jvm/backend/GlogBackendSelector {
+	public static final field INSTANCE Lru/glog/jvm/backend/GlogBackendSelector;
+	public static final fun availableBackends ()Ljava/util/List;
+	public static final fun backendDescriptors ()Ljava/util/List;
+	public static final fun open (Ljava/nio/file/Path;)Lru/glog/backend/GlogBackend;
+	public static final fun open (Ljava/nio/file/Path;Ljava/lang/String;)Lru/glog/backend/GlogBackend;
+	public static final fun open (Ljava/nio/file/Path;Ljava/lang/String;Lru/glog/core/LogStoreOptions;)Lru/glog/backend/GlogBackend;
+	public static final fun open (Ljava/nio/file/Path;Ljava/lang/String;Lru/glog/core/LogStoreOptions;Lru/glog/backend/GlogBackendMode;)Lru/glog/backend/GlogBackend;
+	public static final fun open (Ljava/nio/file/Path;Ljava/lang/String;Lru/glog/core/LogStoreOptions;Lru/glog/backend/GlogBackendMode;Z)Lru/glog/backend/GlogBackend;
+	public static final fun open (Ljava/nio/file/Path;Ljava/lang/String;Lru/glog/core/LogStoreOptions;Lru/glog/backend/GlogBackendMode;ZLjava/util/Set;)Lru/glog/backend/GlogBackend;
+	public static synthetic fun open$default (Ljava/nio/file/Path;Ljava/lang/String;Lru/glog/core/LogStoreOptions;Lru/glog/backend/GlogBackendMode;ZLjava/util/Set;ILjava/lang/Object;)Lru/glog/backend/GlogBackend;
+	public static final fun select (Ljava/nio/file/Path;)Lru/glog/backend/GlogBackendSelection;
+	public static final fun select (Ljava/nio/file/Path;Ljava/lang/String;)Lru/glog/backend/GlogBackendSelection;
+	public static final fun select (Ljava/nio/file/Path;Ljava/lang/String;Lru/glog/core/LogStoreOptions;)Lru/glog/backend/GlogBackendSelection;
+	public static final fun select (Ljava/nio/file/Path;Ljava/lang/String;Lru/glog/core/LogStoreOptions;Lru/glog/backend/GlogBackendMode;)Lru/glog/backend/GlogBackendSelection;
+	public static final fun select (Ljava/nio/file/Path;Ljava/lang/String;Lru/glog/core/LogStoreOptions;Lru/glog/backend/GlogBackendMode;Z)Lru/glog/backend/GlogBackendSelection;
+	public static final fun select (Ljava/nio/file/Path;Ljava/lang/String;Lru/glog/core/LogStoreOptions;Lru/glog/backend/GlogBackendMode;ZLjava/util/Set;)Lru/glog/backend/GlogBackendSelection;
+	public static synthetic fun select$default (Ljava/nio/file/Path;Ljava/lang/String;Lru/glog/core/LogStoreOptions;Lru/glog/backend/GlogBackendMode;ZLjava/util/Set;ILjava/lang/Object;)Lru/glog/backend/GlogBackendSelection;
+}
+
+public final class ru/glog/nativebridge/CNativeBackend : ru/glog/nativebridge/UnavailableNativeBackend {
+	public fun <init> ()V
+	public fun getInfo ()Lru/glog/backend/GlogBackendInfo;
+}
+
+public final class ru/glog/nativebridge/CSharpServiceBackend : ru/glog/nativebridge/UnavailableNativeBackend {
+	public fun <init> ()V
+	public fun getInfo ()Lru/glog/backend/GlogBackendInfo;
+}
+
+public final class ru/glog/nativebridge/CppNativeBackend : ru/glog/nativebridge/UnavailableNativeBackend {
+	public fun <init> ()V
+	public fun getInfo ()Lru/glog/backend/GlogBackendInfo;
+}
+
+public final class ru/glog/nativebridge/RustNativeBackend : ru/glog/nativebridge/UnavailableNativeBackend {
+	public fun <init> ()V
+	public fun getInfo ()Lru/glog/backend/GlogBackendInfo;
+}
+
+public abstract class ru/glog/nativebridge/UnavailableNativeBackend : ru/glog/backend/GlogBackend {
+	public fun <init> ()V
+	public fun append (Lru/glog/backend/BackendAppendRecord;)J
+	public fun close ()V
+	public fun flush ()V
+	public fun readById (J)Lru/glog/backend/BackendLogRecord;
+	public fun readLast (I)Ljava/util/List;
+	public fun readRange (JI)Ljava/util/List;
+	public fun rebuildIndex ()Lru/glog/backend/BackendRepairResult;
+	public fun repairPartialLastRecord (Z)Lru/glog/backend/BackendRepairResult;
+	public fun verify ()Lru/glog/backend/BackendVerifyResult;
+}
+

@@ -1,0 +1,8 @@
+libdir=${pcfiledir}/..
+includedir=${pcfiledir}/@GLOG_PC_INCLUDE@
+
+Name: Glog C
+Description: Read-only C99 interface to the Glog binary log
+Version: @GLOG_VERSION@
+Libs: -L${libdir} -lglog_c
+Cflags: -I${includedir}@GLOG_PC_DEFINES@

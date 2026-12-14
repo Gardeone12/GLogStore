@@ -1,0 +1,8 @@
+{
+  "aliases": {
+    "glog": {
+      "script-ref": "io.github.gardeone12:glog-cli:0.2.0",
+      "description": "Glog CLI"
+    }
+  }
+}

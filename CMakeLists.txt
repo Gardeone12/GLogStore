@@ -1,0 +1,63 @@
+cmake_minimum_required(VERSION 3.16)
+set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/VERSION")
+file(STRINGS "${CMAKE_CURRENT_SOURCE_DIR}/VERSION" GLOG_VERSION LIMIT_COUNT 1)
+string(REGEX MATCH "^[0-9]+[.][0-9]+[.][0-9]+" _glog_version "${GLOG_VERSION}")
+project(Glog VERSION "${_glog_version}" LANGUAGES C)
+
+set(_glog_top OFF)
+if(CMAKE_SOURCE_DIR STREQUAL CMAKE_CURRENT_SOURCE_DIR)
+    set(_glog_top ON)
+endif()
+option(GLOG_BUILD_CPP "Build the C++17 wrapper" ON)
+include(CMakeDependentOption)
+cmake_dependent_option(GLOG_BUILD_TOOLS "Build the C++ CLI" ${_glog_top} "GLOG_BUILD_CPP" OFF)
+option(GLOG_BUILD_TESTS "Build the native fixture tests" ${_glog_top})
+option(GLOG_INSTALL "Install libraries, headers and package metadata" ${_glog_top})
+
+include(GNUInstallDirs)
+if(GLOG_BUILD_TESTS)
+    include(CTest)
+endif()
+if(WIN32 AND BUILD_SHARED_LIBS AND NOT CMAKE_RUNTIME_OUTPUT_DIRECTORY)
+    # Let the test executables and CLI load the C DLL from their own directory.
+    set(CMAKE_RUNTIME_OUTPUT_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/bin")
+endif()
+
+add_subdirectory(native/c-api)
+if(GLOG_BUILD_CPP)
+    enable_language(CXX)
+    add_subdirectory(native/cpp-wrapper)
+endif()
+if(GLOG_BUILD_TOOLS)
+    add_subdirectory(native/cpp-tools)
+endif()
+
+if(GLOG_INSTALL)
+    include(CMakePackageConfigHelpers)
+    set(_glog_cmake_dir "${CMAKE_INSTALL_LIBDIR}/cmake/Glog")
+    set(_glog_targets glog_c)
+    if(GLOG_BUILD_CPP)
+        list(APPEND _glog_targets glog_cpp)
+        install(DIRECTORY native/cpp-wrapper/include/ DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}")
+    endif()
+    install(DIRECTORY native/c-api/include/ DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}")
+    install(TARGETS ${_glog_targets} EXPORT GlogTargets
+        RUNTIME DESTINATION "${CMAKE_INSTALL_BINDIR}"
+        LIBRARY DESTINATION "${CMAKE_INSTALL_LIBDIR}"
+        ARCHIVE DESTINATION "${CMAKE_INSTALL_LIBDIR}")
+    install(EXPORT GlogTargets NAMESPACE Glog:: DESTINATION "${_glog_cmake_dir}")
+    configure_package_config_file(native/cmake/GlogConfig.cmake.in
+        "${CMAKE_CURRENT_BINARY_DIR}/GlogConfig.cmake" INSTALL_DESTINATION "${_glog_cmake_dir}")
+    write_basic_package_version_file("${CMAKE_CURRENT_BINARY_DIR}/GlogConfigVersion.cmake"
+        VERSION "${PROJECT_VERSION}" COMPATIBILITY SameMinorVersion)
+    install(FILES "${CMAKE_CURRENT_BINARY_DIR}/GlogConfig.cmake"
+        "${CMAKE_CURRENT_BINARY_DIR}/GlogConfigVersion.cmake" DESTINATION "${_glog_cmake_dir}")
+    file(RELATIVE_PATH GLOG_PC_INCLUDE "${CMAKE_INSTALL_FULL_LIBDIR}/pkgconfig" "${CMAKE_INSTALL_FULL_INCLUDEDIR}")
+    set(GLOG_PC_DEFINES "")
+    if(WIN32 AND NOT BUILD_SHARED_LIBS)
+        set(GLOG_PC_DEFINES " -DGLOG_STATIC")
+    endif()
+    configure_file(native/cmake/glog-c.pc.in glog-c.pc @ONLY)
+    install(FILES "${CMAKE_CURRENT_BINARY_DIR}/glog-c.pc" DESTINATION "${CMAKE_INSTALL_LIBDIR}/pkgconfig")
+    install(FILES LICENSE DESTINATION "${CMAKE_INSTALL_DATADIR}/licenses/glog")
+endif()

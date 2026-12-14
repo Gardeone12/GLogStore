@@ -7,6 +7,8 @@ dependencies {
     implementation(project(":glog-format"))
 }
 
+// JavaExec starts in this module. Avoid passing the Unicode checkout path through java.exe.
+val committedTestVectors = relativePath(rootProject.file("test-vectors"))
 val generatedTestVectors =
     providers.gradleProperty("testVectorsOutput")
         .orElse(layout.buildDirectory.dir("generated-test-vectors").map { it.asFile.absolutePath })
@@ -27,8 +29,8 @@ tasks.register<JavaExec>("verifyTestVectors") {
     dependsOn("classes")
     classpath = sourceSets.main.get().runtimeClasspath
     mainClass.set("ru.glog.jvm.GlogTestVectors")
-    args("verify", rootProject.layout.projectDirectory.dir("test-vectors").asFile.absolutePath)
-    inputs.dir(rootProject.layout.projectDirectory.dir("test-vectors"))
+    args("verify", committedTestVectors)
+    inputs.dir(committedTestVectors)
 }
 
 tasks.register<JavaExec>("verifyGeneratedTestVectors") {
@@ -37,11 +39,7 @@ tasks.register<JavaExec>("verifyGeneratedTestVectors") {
     dependsOn("generateTestVectors")
     classpath = sourceSets.main.get().runtimeClasspath
     mainClass.set("ru.glog.jvm.GlogTestVectors")
-    args(
-        "compare",
-        generatedTestVectors.get(),
-        rootProject.layout.projectDirectory.dir("test-vectors").asFile.absolutePath,
-    )
+    args("compare", generatedTestVectors.get(), committedTestVectors)
     inputs.dir(generatedTestVectors)
-    inputs.dir(rootProject.layout.projectDirectory.dir("test-vectors"))
+    inputs.dir(committedTestVectors)
 }

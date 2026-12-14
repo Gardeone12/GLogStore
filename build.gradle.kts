@@ -11,6 +11,7 @@ import org.gradle.api.tasks.InputFiles
 import org.gradle.api.tasks.PathSensitive
 import org.gradle.api.tasks.PathSensitivity
 import org.gradle.api.tasks.TaskAction
+import org.gradle.testing.jacoco.plugins.JacocoTaskExtension
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import org.jetbrains.kotlin.gradle.dsl.KotlinJvmProjectExtension
 import java.security.MessageDigest
@@ -194,6 +195,17 @@ configure(subprojects.filter { it.name in kotlinModules }) {
         workingDir = rootProject.projectDir
         reports.junitXml.required.set(true)
         reports.html.required.set(true)
+    }
+
+    // JaCoCo passes the execution file relative to the test working directory.
+    // A relocated build on another Windows drive cannot supply that relative path.
+    if (windowsUnicodeBuildRoot != null && windowsUnicodeBuildRoot.toPath().root != rootDir.toPath().root) {
+        val coverageDir = layout.projectDirectory.dir("build/jacoco")
+        tasks.withType<Test>().configureEach {
+            val execFile = coverageDir.file("$name.exec")
+            extensions.configure<JacocoTaskExtension> { destinationFile = execFile.asFile }
+        }
+        tasks.named<Delete>("clean") { delete(coverageDir) }
     }
 
     tasks.withType<AbstractArchiveTask>().configureEach {

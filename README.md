@@ -3,7 +3,7 @@
 [![Build](https://github.com/Gardeone12/GLogStore/actions/workflows/build.yml/badge.svg)](https://github.com/Gardeone12/GLogStore/actions/workflows/build.yml)
 [![Maven Central](https://img.shields.io/maven-central/v/io.github.gardeone12/glog-jvm)](https://central.sonatype.com/artifact/io.github.gardeone12/glog-jvm)
 [![NuGet](https://img.shields.io/nuget/v/Glog.Core)](https://www.nuget.org/packages/Glog.Core)
-[![crates.io](https://img.shields.io/crates/v/glog-core)](https://crates.io/crates/glog-core)
+[![crates.io](https://img.shields.io/crates/v/glog-core?style=flat)](https://crates.io/crates/glog-core)
 
 Glog is a Kotlin append-only log library for Java 17 and later. The JVM backend is
 the reference implementation of binary format v1; the repository also contains
